@@ -792,6 +792,7 @@
     <string name="remove_folder">Remove folder</string>
     <string name="remove_folder_desc">Remove folder? Its items will return to the sidebar.</string>
     <string name="folder_is_empty">The folder is empty. Choose the channels and playlists that are already added to the sidebar.</string>
+    <string name="disable_voice_search">Disable voice search (hide microphone button)</string>
     <plurals name="hours">
         <item quantity="one">%s hour</item>
         <item quantity="other">%s hours</item>

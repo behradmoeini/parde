@@ -73,6 +73,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         setKeyboardAutoShowEnabled(mSearchData.isKeyboardAutoShowEnabled());
         setKeyboardFixEnabled(mSearchData.isKeyboardFixEnabled());
         setTypingCorrectionDisabled(mSearchData.isTypingCorrectionDisabled());
+        setVoiceSearchDisabled(mSearchData.isVoiceSearchDisabled());
     }
 
     private void setupEventListeners() {
@@ -109,6 +110,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     @Override
     public void onResume() {
         super.onResume();
+
+        // Apply changes made in the app settings
+        setVoiceSearchDisabled(mSearchData.isVoiceSearchDisabled());
 
         if (!mIsFragmentCreated) {
             mSearchPresenter.onViewResumed();

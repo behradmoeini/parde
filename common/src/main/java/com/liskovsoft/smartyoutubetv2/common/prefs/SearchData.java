@@ -31,6 +31,7 @@ public class SearchData {
     private boolean mIsTypingCorrectionDisabled;
     private List<String> mHiddenSearchTags = new ArrayList<>();
     private static final int HIDDEN_SEARCH_TAGS_MAX_SIZE = 100;
+    private boolean mIsVoiceSearchDisabled;
 
     private SearchData(Context context) {
         mAppPrefs = AppPrefs.instance(context);
@@ -96,6 +97,15 @@ public class SearchData {
 
     public void setTypingCorrectionDisabled(boolean disabled) {
         mIsTypingCorrectionDisabled = disabled;
+        persistData();
+    }
+
+    public boolean isVoiceSearchDisabled() {
+        return mIsVoiceSearchDisabled;
+    }
+
+    public void setVoiceSearchDisabled(boolean disabled) {
+        mIsVoiceSearchDisabled = disabled;
         persistData();
     }
 
@@ -216,13 +226,14 @@ public class SearchData {
 
     private static String toKey(String tag) {
         return tag != null && !tag.trim().isEmpty() ? tag.trim().toLowerCase(Locale.ROOT) : null;
+        mIsVoiceSearchDisabled = Helpers.parseBoolean(split, 13, false);
     }
 
     private void persistData() {
         mAppPrefs.setData(SEARCH_DATA,
-                Helpers.mergeData(mIsInstantVoiceSearchEnabled, mSearchOptions, mIsFocusOnResultsEnabled,
-                        mIsKeyboardAutoShowEnabled, mIsTempBackgroundModeEnabled, null, mSpeechRecognizerType,
-                        mIsTrendingSearchesEnabled, mIsSearchHistoryDisabled, mIsPopularSearchesDisabled,
-                        mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled, Helpers.mergeList(mHiddenSearchTags)));
+                Helpers.mergeData(mIsInstantVoiceSearchEnabled, mSearchOptions, mIsFocusOnResultsEnabled, mIsKeyboardAutoShowEnabled,
+                mIsTempBackgroundModeEnabled, null, mSpeechRecognizerType, mIsTrendingSearchesEnabled, mIsSearchHistoryDisabled,
+                mIsPopularSearchesDisabled, mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled, Helpers.mergeList(mHiddenSearchTags),
+                mIsVoiceSearchDisabled));
     }
 }
