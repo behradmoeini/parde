@@ -107,6 +107,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private final Runnable mPersistStateInt = this::persistStateInt;
     private boolean mIsLegacyCodecsForced;
     private boolean mIsAudioDelayEnabled;
+    private boolean mIsHoldOkSpeedBoostEnabled;
+    private boolean mIsNoUiSeekEnabled;
 
     private static class SpeedItem {
         public String channelId;
@@ -685,6 +687,31 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * Hold OK (or Space/Enter) while a video is playing to temporarily play at 2x, like on the YouTube website.
+     */
+    public boolean isHoldOkSpeedBoostEnabled() {
+        return mIsHoldOkSpeedBoostEnabled;
+    }
+
+    public void setHoldOkSpeedBoostEnabled(boolean enabled) {
+        mIsHoldOkSpeedBoostEnabled = enabled;
+        persistState();
+    }
+
+    /**
+     * DPAD LEFT/RIGHT seek by {@link #getSeekIncrementMs()} without showing the player UI or pausing,
+     * like the arrow keys on the YouTube website.
+     */
+    public boolean isNoUiSeekEnabled() {
+        return mIsNoUiSeekEnabled;
+    }
+
+    public void setNoUiSeekEnabled(boolean enabled) {
+        mIsNoUiSeekEnabled = enabled;
+        persistState();
+    }
+
     public int getAudioDelayMs() {
         return mAudioDelayMs;
     }
@@ -924,6 +951,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSleepTimerCloseAppEnabled = Helpers.parseBoolean(split, 63, false);
         mSubtitleFormatsPerChannel = Helpers.parseMap(split, 64, Helpers::parseStr, ExoFormatItem::from);
+        mIsHoldOkSpeedBoostEnabled = Helpers.parseBoolean(split, 65, false);
+        mIsNoUiSeekEnabled = Helpers.parseBoolean(split, 66, false);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -963,7 +992,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled,
-                mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled, mSubtitleFormatsPerChannel));
+                mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled, mSubtitleFormatsPerChannel,
+                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled));
     }
 
     @Override
