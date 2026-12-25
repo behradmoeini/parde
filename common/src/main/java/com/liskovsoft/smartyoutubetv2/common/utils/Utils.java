@@ -110,10 +110,12 @@ import okhttp3.Response;
 
 public class Utils {
     public static final String[] KNOWN_PACKAGES = {
-            "com.liskovsoft.smarttubetv.beta",
-            "com.teamsmart.videomanager.tv",
-            "org.smarttube.beta",
+            "app.parde.tv",
+            // SmartTube: its settings can be brought over
             "org.smarttube.stable",
+            "org.smarttube.beta",
+            "com.teamsmart.videomanager.tv",
+            "com.liskovsoft.smarttubetv.beta",
             "app.smarttube.fdroid",
     };
     public static final String[] BACKUP_PREFS = {
@@ -1158,8 +1160,8 @@ public class Utils {
 
     public static boolean skipCronet() {
         // Android 6 and below may crash running Cronet???
-        //return VERSION.SDK_INT <= 23 || Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-        return Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
+        //return VERSION.SDK_INT <= 23 || false;
+        return false;
     }
 
     private static boolean preferOkHttp() {

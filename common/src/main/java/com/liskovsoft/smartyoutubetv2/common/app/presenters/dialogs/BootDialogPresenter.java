@@ -30,6 +30,11 @@ public class BootDialogPresenter extends BasePresenter<Void> {
     //}
 
     public void start() {
+        // One dialog at a time: an update found now is offered on the next start
+        if (new WhatsNewPresenter(getContext()).showIfUpdated()) {
+            return;
+        }
+
         startUpdatePresenter();
     }
 
@@ -40,20 +45,4 @@ public class BootDialogPresenter extends BasePresenter<Void> {
         //updatePresenter.unhold();
     }
 
-    //private void startBackupPresenter() {
-    //    QuickRestorePresenter quickRestorePresenter = QuickRestorePresenter.instance(getContext());
-    //    quickRestorePresenter.setOnDone(this::startBridgePresenter);
-    //    quickRestorePresenter.start();
-    //    quickRestorePresenter.unhold();
-    //}
-
-    //private void startBridgePresenter() {
-    //    ATVBridgePresenter atvPresenter = ATVBridgePresenter.instance(getContext());
-    //    atvPresenter.start();
-    //    atvPresenter.unhold();
-    //
-    //    AmazonBridgePresenter amazonPresenter = AmazonBridgePresenter.instance(getContext());
-    //    amazonPresenter.start();
-    //    amazonPresenter.unhold();
-    //}
 }

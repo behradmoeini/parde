@@ -32,6 +32,8 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 
 public class GDriveBackupManager {
+    private static final String ROOT_BACKUP_DIR = "PardeBackup";
+    private static final String SMARTTUBE_BACKUP_DIR = "SmartTubeBackup";
     @SuppressLint("StaticFieldLeak")
     private static GDriveBackupManager sInstance;
     private final Context mContext;
@@ -57,8 +59,8 @@ public class GDriveBackupManager {
         mSharedPrefs = String.format("%s/%s", mRootDir, SHARED_PREFS_SUBDIR);
         mFilesDir = String.format("%s/%s", mRootDir, FILES_SUBDIR);
         mDataDirs = new String[] { mSharedPrefs, mFilesDir };
-        mBackupDir = String.format("SmartTubeBackup/%s", context.getPackageName());
-        mRootBackupDir = "SmartTubeBackup";
+        mBackupDir = String.format(ROOT_BACKUP_DIR + "/%s", context.getPackageName());
+        mRootBackupDir = ROOT_BACKUP_DIR;
         mSignInService = GoogleSignInService.instance();
     }
 
@@ -250,7 +252,9 @@ public class GDriveBackupManager {
     private String getAltBackupDir() {
         String backupDir = getBackupDir();
         String altPackageName = getAltPackageName();
-        return backupDir.replace(mContext.getPackageName(), altPackageName);
+        return backupDir
+                .replace(ROOT_BACKUP_DIR, SMARTTUBE_BACKUP_DIR)
+                .replace(mContext.getPackageName(), altPackageName);
     }
 
     public String getBackupDir() {
