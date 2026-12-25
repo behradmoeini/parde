@@ -116,6 +116,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsSuggestionsHorizontallyScrolled;
     private boolean mIsQueueRespectsPlaybackMode;
     private boolean mIsLiveEdgeEnabled;
+    private boolean mIsAutoHideUiWhenPausedEnabled;
     private final Runnable mPersistDataInt = this::persistDataInt;
 
     private PlayerTweaksData(Context context) {
@@ -737,6 +738,15 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    public boolean isAutoHideUiWhenPausedEnabled() {
+        return mIsAutoHideUiWhenPausedEnabled;
+    }
+
+    public void setAutoHideUiWhenPausedEnabled(boolean enable) {
+        mIsAutoHideUiWhenPausedEnabled = enable;
+        persistData();
+    }
+
     private void restoreData() {
         mIsKeepControlsHiddenWhileSeekingEnabled = Boolean.parseBoolean(mPrefs.getProfileData(KEEP_CONTROLS_HIDDEN_WHILE_SEEKING));
         String data = mPrefs.getProfileData(VIDEO_PLAYER_TWEAKS_DATA);
@@ -814,6 +824,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsLiveEdgeEnabled = Helpers.parseBoolean(split, 62, false);
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
         mIsAmbientLightEnabled = Helpers.parseBoolean(split, 64, false);
+        mIsAutoHideUiWhenPausedEnabled = Helpers.parseBoolean(split, 65, false);
 
         updateDefaultValues();
     }
@@ -827,23 +838,21 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     private void persistDataInt() {
-        mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(
-                mIsAmlogicFixEnabled, mIsAmazonFrameDropFixEnabled, mIsSnapToVsyncDisabled,
-                mIsProfileLevelCheckSkipped, mIsSWDecoderForced, mIsTextureViewEnabled,
-                null, mIsSetOutputSurfaceWorkaroundEnabled, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced,
-                mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled, mPlayerButtons,
-                null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
+        mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(mIsAmlogicFixEnabled, mIsAmazonFrameDropFixEnabled, mIsSnapToVsyncDisabled, mIsProfileLevelCheckSkipped,
+                mIsSWDecoderForced, mIsTextureViewEnabled, null, mIsSetOutputSurfaceWorkaroundEnabled, mIsAudioSyncFixEnabled,
+                mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced, mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled,
+                mPlayerButtons, null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
                 mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
-                mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
-                mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
-                mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
-                mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
-                mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
-                mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
+                mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource,
+                mUnlockAllFormats, mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled,
+                mIsSectionPlaylistEnabled, mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled,
+                mIsLikesCounterEnabled, mIsChapterNotificationEnabled, mScreenOffDimmingPercents, mIsBootScreenOffEnabled,
+                mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled, mIsUnsafeAudioFormatsEnabled,
+                null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled, mIsOculusQuestFixEnabled,
+                null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
-                mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
-                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsAmbientLightEnabled
-                ));
+                mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode,
+                null, mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsAmbientLightEnabled, mIsAutoHideUiWhenPausedEnabled));
     }
 
     private void updateDefaultValues() {
