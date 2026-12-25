@@ -243,12 +243,10 @@ public class DialServer {
             } else if ("GET".equals(method) && stripSlash(path).equals(appPath)) {
                 respond(out, "200 OK", "text/xml; charset=utf-8", appStatus(), null);
             } else if ("POST".equals(method) && stripSlash(path).equals(appPath)) {
-                Map<String, String> form = parseForm(body);
-                String pairingCode = form.get("pairingCode");
-                String theme = resolveTheme(form);
+                String pairingCode = parseForm(body).get("pairingCode");
                 mAppRunning = true;
                 respond(out, "201 Created", null, null, Collections.singletonMap("Location", base + appPath + "/run"));
-                onLaunch(pairingCode, theme);
+                onLaunch(pairingCode);
             } else if ("DELETE".equals(method) && path.startsWith(appPath)) {
                 mAppRunning = false;
                 respond(out, "200 OK", null, null, null);
@@ -260,25 +258,18 @@ public class DialServer {
         }
     }
 
-    private void onLaunch(String pairingCode, String theme) {
-        Log.d(TAG, "Launch requested, pairing code present: %s, theme: %s", pairingCode != null, theme);
+    private void onLaunch(String pairingCode) {
+        Log.d(TAG, "Launch requested, pairing code present: %s", pairingCode != null);
         if (pairingCode == null) {
             return;
         }
         Thread thread = new Thread(() -> {
-            if (mRemoteControlService.registerPairingCode(pairingCode, theme) && mOnLaunch != null) {
+            if (mRemoteControlService.registerPairingCode(pairingCode) && mOnLaunch != null) {
                 mOnLaunch.run();
             }
         }, "DialPairing");
         thread.setDaemon(true);
         thread.start();
-    }
-
-    private static String resolveTheme(Map<String, String> form) {
-        if (RemoteControlService.THEME_MUSIC.equals(form.get("theme")) || "music".equals(form.get("topic"))) {
-            return RemoteControlService.THEME_MUSIC;
-        }
-        return RemoteControlService.THEME_YOUTUBE;
     }
 
     private String deviceDescription() {
