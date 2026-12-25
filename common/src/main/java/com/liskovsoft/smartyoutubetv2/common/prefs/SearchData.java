@@ -190,6 +190,7 @@ public class SearchData {
         mIsPopularSearchesDisabled = Helpers.parseBoolean(split, 9, false);
         mIsKeyboardFixEnabled = Helpers.parseBoolean(split, 10, false);
         mIsTypingCorrectionDisabled = Helpers.parseBoolean(split, 11, false);
+        mIsVoiceSearchDisabled = Helpers.parseBoolean(split, 13, false);
         mHiddenSearchTags = Helpers.parseStrList(split, 12);
     }
 
@@ -226,7 +227,6 @@ public class SearchData {
 
     private static String toKey(String tag) {
         return tag != null && !tag.trim().isEmpty() ? tag.trim().toLowerCase(Locale.ROOT) : null;
-        mIsVoiceSearchDisabled = Helpers.parseBoolean(split, 13, false);
     }
 
     private void persistData() {

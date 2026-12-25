@@ -21,6 +21,9 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.util.List;
 
 public class ErrorFixerController extends BasePlayerController implements OnLongBuffering {
@@ -29,8 +32,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private static final long VIDEO_END_THRESHOLD_MS = 3_000;
     private static final int MAX_SABR_ERROR_FIX_ATTEMPTS = 1;
     private static final long SEEK_END_THRESHOLD_MS = 1_000;
-    private static final int MAX_BOT_BLOCK_RETRIES = 3;
-    private static final int MAX_FORMAT_RELOAD_NUM = 3;
+    // One try with each of the main clients, then say what is wrong instead of loading forever
+    private static final int MAX_FORMAT_RELOAD_NUM = 5;
+    private static final int NO_CONNECTION_RETRY_MS = 5_000;
     private final BufferingDetector mBufferingDetector = new BufferingDetector(this);
     private VideoLoaderController mVideoLoaderController;
     private String mSabrErrorFixVideoId;
@@ -39,10 +43,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private String mStallVideoId;
     private long mStallPositionMs;
     private int mStallCount;
-    private String mBotBlockedVideoId;
-    private int mBotBlockRetryCount;
     private String mFormatErrorVideoId;
     private int mFormatErrorNum;
+    private boolean mIsConnectionLost;
 
     @Override
     public void onInit() {
@@ -203,18 +206,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Override
     public void onVideoLoaded(Video item) {
         mFormatErrorNum = 0;
-    }
-
-    @Override
-    public void onVideoLoaded(Video item) {
-        // Successful playback clears any pending bot-block retry state.
-        resetBotBlockRetry();
+        mIsConnectionLost = false;
     }
 
     @Override
     public void onFinish() {
         mBufferingDetector.reset();
-        resetBotBlockRetry();
+        mFormatErrorNum = 0;
     }
 
     @Override
@@ -455,107 +453,74 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         String message = error.getMessage();
         String className = error.getClass().getSimpleName();
-        String fullMsg = String.format("loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
-        Log.e(TAG, fullMsg);
-
-        if (!Helpers.containsAny(message, "fromNullable result is null")) {
-            MessageHelpers.showLongMessage(getContext(), fullMsg);
-            if (getPlayer() != null) {
-                getPlayer().setTitle(fullMsg);
-            }
-        }
+        Log.e(TAG, "loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
 
         if (Utils.fixRetrofitErrors(getContext(), error)) {
             return;
         }
 
-        // Don't reload the same video endlessly. Some videos can't be played at all
-        // (e.g. members only content) and the reload below produces an infinite loading spinner.
+        if (isConnectionError(error)) {
+            // Not the video's fault: no need to try other clients. Goes on by itself when the network is back.
+            showError(getContext().getString(R.string.msg_player_error_no_connection), !mIsConnectionLost);
+            mIsConnectionLost = true;
+            mVideoLoaderController.reloadVideo(NO_CONNECTION_RETRY_MS);
+            return;
+        }
+
+        // Some videos can't be played at all, and the reload below would show the loading spinner forever
         if (++mFormatErrorNum > MAX_FORMAT_RELOAD_NUM) {
             Log.e(TAG, "Can't load the video after %s attempts. Giving up...", MAX_FORMAT_RELOAD_NUM);
-            showFormatError();
+            showError(getContext().getString(isBotBlocked(message) ?
+                    R.string.msg_player_error_bot_blocked : R.string.msg_player_error_source), true);
             return;
         }
 
-        if (Helpers.containsAny(message, "Unexpected token", "Syntax error", "invalid argument") || // temporal fix
-                Helpers.equalsAny(className, "PoTokenException", "BadWebViewException")) {
-            YouTubeServiceManager.instance().switchNextClient();
-            mVideoLoaderController.reloadVideo();
-        } else if (Helpers.containsAny(message, "is not defined")) {
+        if (Helpers.containsAny(message, "is not defined")) {
             YouTubeServiceManager.instance().invalidateCache();
-            mVideoLoaderController.reloadVideo();
-        } else if (isBotBlocked(message)) {
-            runBotBlockRetry();
         } else {
-            Log.e(TAG, "Probably no internet connection");
-            mVideoLoaderController.reloadVideo();
+            if (mFormatErrorNum == 1 && isBotBlocked(message)) {
+                // A fresh token first. Only once: this also goes back to the default client.
+                YouTubeServiceManager.instance().invalidateCache();
+            }
+            YouTubeServiceManager.instance().switchNextClientNow();
         }
-    }
-
-    private boolean isBotBlocked(String message) {
-        // YouTube returned no playable format (e.g. LOGIN_REQUIRED "Sign in to confirm that you're not a bot").
-        // RxHelper reports the empty result as "fromNullable result is null".
-        return Helpers.containsAny(message, "fromNullable result is null");
-    }
-
-    private void runBotBlockRetry() {
-        String videoId = getVideo() != null ? getVideo().videoId : null;
-
-        if (!Helpers.equals(videoId, mBotBlockedVideoId)) {
-            mBotBlockedVideoId = videoId;
-            mBotBlockRetryCount = 0;
-        }
-
-        mBotBlockRetryCount++;
-
-        if (mBotBlockRetryCount > MAX_BOT_BLOCK_RETRIES) {
-            showPlaybackBlockedError();
-            return;
-        }
-
-        Log.e(TAG, "Playback blocked by YouTube. Retry %s/%s: switching client and refreshing poToken...",
-                mBotBlockRetryCount, MAX_BOT_BLOCK_RETRIES);
-
-        // Force a fresh poToken/visitor data and advance to the next client before retrying.
-        YouTubeServiceManager.instance().invalidateCache();      // resets poToken cache + resets client to default
-        YouTubeServiceManager.instance().switchNextClientNow();  // then advances to the next client
 
         mVideoLoaderController.reloadVideo();
     }
 
-    private void showPlaybackBlockedError() {
-        if (getPlayer() == null) {
-            return;
+    private static boolean isConnectionError(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof UnknownHostException || cause instanceof ConnectException || cause instanceof SocketTimeoutException) {
+                return true;
+            }
         }
 
-        Log.e(TAG, "Giving up. Showing playback blocked error...");
-
-        String message = getContext().getString(R.string.msg_player_error_bot_blocked);
-        getPlayer().setTitle(message);
-        getPlayer().showProgressBar(false);
-        getPlayer().showOverlay(true);
-        MessageHelpers.showLongMessage(getContext(), message);
+        return false;
     }
 
-    private void resetBotBlockRetry() {
-        mBotBlockedVideoId = null;
-        mBotBlockRetryCount = 0;
+    /**
+     * YouTube returned no playable format (e.g. LOGIN_REQUIRED "Sign in to confirm that you're not a bot").
+     * RxHelper reports the empty result this way.
+     */
+    private static boolean isBotBlocked(String message) {
+        return Helpers.containsAny(message, "fromNullable result is null");
     }
 
     /**
      * Stop the loading indicator and tell the user why nothing is playing.
      */
-    private void showFormatError() {
+    private void showError(String errorMessage, boolean showMessage) {
         if (getPlayer() == null) {
             return;
         }
 
-        String errorMessage = getContext().getString(R.string.msg_player_error_source);
-
         getPlayer().showProgressBar(false);
         getPlayer().setTitle(errorMessage);
         getPlayer().showOverlay(true);
-        MessageHelpers.showLongMessage(getContext(), errorMessage);
+
+        if (showMessage) {
+            MessageHelpers.showLongMessage(getContext(), errorMessage);
+        }
     }
 
     /**

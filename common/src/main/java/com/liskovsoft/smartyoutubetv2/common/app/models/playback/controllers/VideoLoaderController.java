@@ -418,7 +418,7 @@ public class VideoLoaderController extends BasePlayerController {
         return true;
     }
 
-    private void reloadVideo(int delayMs) {
+    void reloadVideo(int delayMs) {
         if (getPlayer() == null) {
             return;
         }

@@ -72,11 +72,14 @@ public class AppDialogActivity extends MotherActivity {
 
         //return mGlobalKeyTranslator.translate(event) || super.dispatchKeyEvent(event);
         KeyEvent newEvent = mGlobalKeyTranslator.translate(event);
-        return handleCommentsDialogMediaControls(newEvent) || handleNavigation(newEvent) || super.dispatchKeyEvent(newEvent);
+        return handlePlayerMediaControls(newEvent) || handleNavigation(newEvent) || super.dispatchKeyEvent(newEvent);
     }
 
-    private boolean handleCommentsDialogMediaControls(KeyEvent event) {
-        if (event == null || mFragment == null || !mFragment.isCommentsDialogShown()) {
+    /**
+     * The media keys keep working on the player while any panel is open over it
+     */
+    private boolean handlePlayerMediaControls(KeyEvent event) {
+        if (event == null) {
             return false;
         }
 
