@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -776,7 +777,11 @@ public class VideoLoaderController extends BasePlayerController {
         int playbackMode = getPlayerData().getPlaybackMode();
 
         Video video = getVideo();
-        if (video != null && video.finishOnEnded) {
+        if (getPlayerData().getSleepTimerHours() == PlayerData.SLEEP_TIMER_END_OF_VIDEO) {
+            getPlayerData().setSleepTimerHours(0);
+            playbackMode = PlayerConstants.PLAYBACK_MODE_PAUSE;
+            Helpers.enableScreensaver(getActivity());
+        } else if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
         } else if (video != null && video.belongsToShortsGroup() && getPlayerTweaksData().isLoopShortsEnabled()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;

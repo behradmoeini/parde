@@ -848,9 +848,14 @@
     <string name="remove_folder_desc">Remove folder? Its items will return to the sidebar.</string>
     <string name="folder_is_empty">The folder is empty. Choose the channels and playlists that are already added to the sidebar.</string>
     <string name="disable_voice_search">Disable voice search (hide microphone button)</string>
+    <string name="sleep_timer_end_of_video">End of this video</string>
     <plurals name="hours">
         <item quantity="one">%s hour</item>
         <item quantity="other">%s hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minute</item>
+        <item quantity="other">%s minutes</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s second</item>

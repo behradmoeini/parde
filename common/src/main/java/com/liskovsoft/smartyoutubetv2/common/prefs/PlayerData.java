@@ -45,6 +45,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public static final int VOLUME_NORMALIZATION_SOFT = 0;
     public static final int VOLUME_NORMALIZATION_BALANCED = 1;
     public static final int VOLUME_NORMALIZATION_STRONG = 2;
+    public static final float SLEEP_TIMER_END_OF_VIDEO = -1f;
     @SuppressLint("StaticFieldLeak")
     private static PlayerData sInstance;
     private final AppPrefs mPrefs;
@@ -1208,18 +1209,29 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private void persistStateInt() {
         mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null, mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled,
-                mIsRemainingTimeEnabled, mBackgroundMode, null, mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType,
-                mSubtitleStyleIndex, mResizeMode, mSpeed, mIsAfrEnabled, mIsAfrFpsCorrectionEnabled, mIsAfrResSwitchEnabled,
-                null, mAudioDelayMs, mIsAllSpeedEnabled, null, null, mIsLegacyCodecsForced, mSleepTimerHours, null,
-                null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio, mIsGlobalClockEnabled, mIsTimeCorrectionEnabled,
+                mIsRemainingTimeEnabled, mBackgroundMode, null, mVideoFormat, mAudioFormat, mSubtitleFormat,
+                mVideoBufferType,
+                mSubtitleStyleIndex, mResizeMode, mSpeed, mIsAfrEnabled, mIsAfrFpsCorrectionEnabled,
+                mIsAfrResSwitchEnabled,
+                null, mAudioDelayMs, mIsAllSpeedEnabled, null, null, mIsLegacyCodecsForced, mSleepTimerHours,
+                null,
+                null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio, mIsGlobalClockEnabled,
+                mIsTimeCorrectionEnabled,
                 mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, mIsDoubleRefreshRateEnabled, mIsSeekConfirmPlayEnabled,
-                mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition, mIsNumberKeySeekEnabled,
-                mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
-                mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
-                mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled,
-                mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled, mSubtitleFormatsPerChannel,
-                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled, mMusicSpeed, Helpers.mergeArray(mFormatsPerChannel.values().toArray()),
-                mIsFormatPerChannelEnabled, mVolumeNormalizationMode, mVolumeNormalizationIntensity, mVolumeNormalizationChannels,
+                mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
+                mIsNumberKeySeekEnabled,
+                mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed,
+                mRotationAngle,
+                mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel,
+                mIsSubtitlesPerChannelEnabled,
+                mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch,
+                mIsSkipShortsEnabled,
+                mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled,
+                mSubtitleFormatsPerChannel,
+                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled,
+                mMusicSpeed, Helpers.mergeArray(mFormatsPerChannel.values().toArray()),
+                mIsFormatPerChannelEnabled, mVolumeNormalizationMode, mVolumeNormalizationIntensity,
+                mVolumeNormalizationChannels,
                 mLastVolumeNormalizationMode));
     }
 
