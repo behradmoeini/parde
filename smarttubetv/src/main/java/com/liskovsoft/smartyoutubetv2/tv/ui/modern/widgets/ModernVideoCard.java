@@ -35,6 +35,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.List;
+
 /**
  * Tile of a video, a playlist or a channel.<br/>
  * Rounded thumbnail (circle for channels) with duration badge and resume bar, title and two metadata lines.
@@ -106,6 +108,20 @@ public class ModernVideoCard extends LinearLayout {
         }
 
         return KIND_VIDEO;
+    }
+
+    /**
+     * Shelves of round channel tiles are lower than the others. One video (e.g. "Continue watching"
+     * that starts with a channel) needs the full height, or its title and views are cut off.
+     */
+    public static boolean isChannelsOnly(List<Video> videos) {
+        for (Video video : videos) {
+            if (kindOf(video) != KIND_CHANNEL) {
+                return false;
+            }
+        }
+
+        return !videos.isEmpty();
     }
 
     @Override

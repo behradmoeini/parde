@@ -2,7 +2,5 @@
 # One to five short lines, plain words, nothing technical; for tiny things: Small bug fixes.
 # Lines starting with # are not shown. Set the date too (it lets the same line be used twice in a row).
 # 2026-12-25
-Settings have a new look: clear cards, short explanations, and easy on/off switches.
-Menus are cleaner, with an icon next to most choices.
-This list of changes is now plain text you can simply read.
-In Persian, the side menu no longer covers the videos, and left and right work correctly.
+Titles, views and dates under videos are no longer cut off on the home page.
+Small bug fixes.

@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.BaseGridView;
 import androidx.leanback.widget.HorizontalGridView;
 import androidx.leanback.widget.ItemBridgeAdapter;
+import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.VerticalGridView;
@@ -186,6 +187,11 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     private void setFocusedShelf(int position) {
         if (position == mFocusedShelf) {
+            // The focused shelf was removed: another one took its position
+            RecyclerView.ViewHolder holder = mShelvesView.findViewHolderForAdapterPosition(position);
+            if (holder instanceof ShelfViewHolder && !((ShelfViewHolder) holder).mIsFocused) {
+                post(() -> applyShelfState(mFocusedShelf)); // may be called in the middle of a layout
+            }
             return;
         }
 
@@ -235,7 +241,7 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         @Override
         public void onViewRecycled(@NonNull ShelfViewHolder holder) {
             // Give the cards back to the shared pool
-            holder.mItems.setAdapter(null);
+            holder.unbind();
         }
 
         @Override
@@ -249,7 +255,24 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         private final HorizontalGridView mItems;
         private boolean mIsFocused;
         private boolean mIsShorts;
-        private int mShelfPosition;
+        private VideoGroupObjectAdapter mVideos;
+        private boolean mIsChannels;
+        private final ObjectAdapter.DataObserver mVideosObserver = new ObjectAdapter.DataObserver() {
+            @Override
+            public void onChanged() {
+                onVideosChanged();
+            }
+
+            @Override
+            public void onItemRangeInserted(int positionStart, int itemCount) {
+                onVideosChanged();
+            }
+
+            @Override
+            public void onItemRangeRemoved(int positionStart, int itemCount) {
+                onVideosChanged();
+            }
+        };
 
         ShelfViewHolder(View view) {
             super(view);
@@ -281,7 +304,10 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         }
 
         void bind(ShelfListModel.Shelf shelf, int position) {
-            mShelfPosition = position;
+            unbind();
+            mVideos = shelf.getAdapter();
+            mVideos.registerObserver(mVideosObserver);
+            mIsChannels = ModernVideoCard.isChannelsOnly(mVideos.getAll());
             mIsShorts = shelf.isShorts();
             mTitle.setText(ModernText.sentenceCase(shelf.getTitle()));
             mTitle.setVisibility(shelf.getTitle() == null ? View.GONE : View.VISIBLE);
@@ -298,12 +324,33 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             applyFocusedState(position == mFocusedShelf);
         }
 
+        void unbind() {
+            if (mVideos != null) {
+                mVideos.unregisterObserver(mVideosObserver);
+                mVideos = null;
+            }
+
+            mItems.setAdapter(null);
+        }
+
+        /**
+         * The next page may bring the first video to a shelf of channels: it needs a taller row.
+         */
+        private void onVideosChanged() {
+            boolean isChannels = ModernVideoCard.isChannelsOnly(mVideos.getAll());
+
+            if (isChannels != mIsChannels) {
+                mIsChannels = isChannels;
+                applyFocusedState(mIsFocused);
+            }
+        }
+
         void applyFocusedState(boolean focused) {
             mIsFocused = focused;
             mTitle.setTextColor(focused ? mHeaderFocusedColor : mHeaderColor);
 
             boolean big = focused && mEnlargeFocusedShelf;
-            int rowHeight = (mIsShorts ? mShortsHeight : isChannelShelf() ? mChannelSize : big ? mFocusedThumbHeight : mThumbHeight) + mTextArea;
+            int rowHeight = (mIsShorts ? mShortsHeight : mIsChannels ? mChannelSize : big ? mFocusedThumbHeight : mThumbHeight) + mTextArea;
             mItems.setRowHeight(rowHeight);
             ViewGroup.LayoutParams params = mItems.getLayoutParams();
             params.height = rowHeight + mTileTopMargin;
@@ -312,17 +359,6 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             for (int i = 0; i < mItems.getChildCount(); i++) {
                 applyCardSize(mItems.getChildAt(i), focused, mIsShorts);
             }
-        }
-
-        private boolean isChannelShelf() {
-            int position = getAdapterPosition();
-
-            if (position == RecyclerView.NO_POSITION || position >= mModel.size()) {
-                return false;
-            }
-
-            VideoGroupObjectAdapter adapter = mModel.get(position).getAdapter();
-            return adapter.size() > 0 && ModernVideoCard.kindOf((Video) adapter.get(0)) == ModernVideoCard.KIND_CHANNEL;
         }
 
         private void onItemSelected(int position) {
