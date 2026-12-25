@@ -475,9 +475,17 @@ public class VideoGroup {
         // Apply the local watch progress first. YouTube may report a video watched to the end as barely watched.
         VideoStateService stateService = VideoStateService.instance(null);
         // Keep remote completion when an older local playback position exists.
-        if (stateService != null && video.percentWatched == -1) {
-            State state = stateService.getByVideoId(video.videoId);
-            video.sync(state);
+        if (stateService != null && video.videoId != null) {
+            // What was watched in this session is newer than anything the server knows
+            State state = stateService.findLatestSessionState(video.videoId);
+
+            if (state == null && video.percentWatched == -1) {
+                state = stateService.getByVideoId(video.videoId);
+            }
+
+            if (state != null) {
+                video.sync(state);
+            }
         }
 
         if (isWatchedSuggestion(video) || isHiddenWatched(video) || isDuplicate(video)) {
