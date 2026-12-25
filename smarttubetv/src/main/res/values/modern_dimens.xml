@@ -43,7 +43,7 @@
     <dimen name="modern_first_shelf_y">81dp</dimen>
     <dimen name="modern_shelf_header_size">15sp</dimen>
     <dimen name="modern_shelf_header_line_height">21dp</dimen>
-    <dimen name="modern_shelf_spacing">18dp</dimen>
+    <dimen name="modern_shelf_spacing">10dp</dimen>
     <dimen name="modern_shelf_header_top">6dp</dimen>
     <dimen name="modern_shelf_header_bottom">4.5dp</dimen>
     <dimen name="modern_tile_top_margin">9dp</dimen>
@@ -55,7 +55,7 @@
     <dimen name="modern_tile_thumb_height_row">148.5dp</dimen>
     <dimen name="modern_tile_gap">18dp</dimen>
     <dimen name="modern_tile_clip_room">9dp</dimen>
-    <dimen name="modern_tile_text_area">97.5dp</dimen>
+    <dimen name="modern_tile_text_area">106dp</dimen>
     <dimen name="modern_tile_thumb_radius">9dp</dimen>
     <dimen name="modern_focus_plate_inset">7dp</dimen>
     <dimen name="modern_focus_plate_radius">15dp</dimen>

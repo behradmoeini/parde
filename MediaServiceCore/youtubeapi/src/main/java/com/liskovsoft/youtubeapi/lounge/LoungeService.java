@@ -16,6 +16,8 @@ import com.liskovsoft.youtubeapi.lounge.models.bind.PairingCodeV2;
 import com.liskovsoft.youtubeapi.lounge.models.info.TokenInfo;
 import com.liskovsoft.youtubeapi.lounge.models.info.TokenInfoList;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Request.Builder;
@@ -202,7 +204,7 @@ public class LoungeService {
                 mSessionId,
                 mGSessionId);
         Request request = new Builder().url(url).build();
-        OkHttpClient.Builder builder = new OkHttpClient.Builder();
+        OkHttpClient.Builder builder = OkHttpManager.instance().getClient().newBuilder();
 
         // No command during one minute could be a sign of hanged connection.
         builder.readTimeout(60_000, TimeUnit.MILLISECONDS);

@@ -113,6 +113,11 @@ public class GDriveBackupWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        if (GeneralData.instance(getApplicationContext()).getGDriveBackupFreqDays() <= 0) { // a job left from before it was turned off
+            cancel(getApplicationContext());
+            return Result.success();
+        }
+
         if (BackupSettingsPresenter.hasInstance()) {
             return Result.retry();
         }

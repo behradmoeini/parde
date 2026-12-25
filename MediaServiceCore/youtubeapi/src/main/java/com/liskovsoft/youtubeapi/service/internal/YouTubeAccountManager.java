@@ -39,12 +39,18 @@ public class YouTubeAccountManager {
                 return false;
             }
 
-            mergeAndRemove(account);
+            int index = mergeAndRemove(account);
+
+            // Keep the order of the accounts
+            if (index != -1 && index <= size()) {
+                super.add(index, account);
+                return true;
+            }
 
             return super.add(account);
         }
 
-        private void mergeAndRemove(Account account) {
+        private int mergeAndRemove(Account account) {
             int index = indexOf(account);
 
             if (index != -1) {
@@ -58,6 +64,8 @@ public class YouTubeAccountManager {
                 // Do merge after the remove not before!!!
                 ((YouTubeAccount) account).merge(matched);
             }
+
+            return index;
         }
     };
 

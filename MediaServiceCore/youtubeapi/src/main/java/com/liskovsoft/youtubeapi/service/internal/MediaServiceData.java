@@ -18,6 +18,8 @@ import com.liskovsoft.youtubeapi.app.playerdata.PlayerExtractorCache;
 import com.liskovsoft.youtubeapi.app.potokencloud.PoTokenResponse;
 import com.liskovsoft.youtubeapi.lounge.models.bind.ScreenIdV2;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import io.reactivex.disposables.Disposable;
@@ -174,8 +176,33 @@ public class MediaServiceData {
         return mVisitorCookie;
     }
 
+    /**
+     * A response carries only the changed cookies. Losing the others resets the recommendations of guests.
+     */
+    static String mergeCookies(String oldCookies, String newCookies) {
+        if (oldCookies == null || newCookies == null) {
+            return newCookies;
+        }
+
+        Map<String, String> result = new LinkedHashMap<>();
+
+        for (String cookie : (oldCookies + ";" + newCookies).split(";")) {
+            String pair = cookie.trim();
+            if (!pair.isEmpty()) {
+                result.put(pair.split("=")[0], pair);
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (String pair : result.values()) {
+            sb.append(sb.length() == 0 ? "" : "; ").append(pair);
+        }
+
+        return sb.toString();
+    }
+
     public void setVisitorCookie(String visitorCookie) {
-        mVisitorCookie = visitorCookie;
+        mVisitorCookie = mergeCookies(mVisitorCookie, visitorCookie);
         persistData();
     }
 

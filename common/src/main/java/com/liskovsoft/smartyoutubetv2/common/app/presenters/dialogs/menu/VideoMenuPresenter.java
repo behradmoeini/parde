@@ -573,7 +573,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        if (!mIsNotInterestedButtonEnabled) { // any section: the token is there only when it works
+        if (!mIsNotInterestedButtonEnabled || !mVideo.hasVideo()) { // any section: the token is there only when it works
             return;
         }
 

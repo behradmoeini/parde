@@ -1,5 +1,6 @@
 package com.liskovsoft.sharedutils.okhttp;
 
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -27,6 +28,7 @@ import android.util.Log;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 @RunWith(RobolectricTestRunner.class)
+@Ignore("Needs a running proxy: run it by hand")
 public class OkHttpManagerTest {
     @Test
     public void testSocks5Proxy() throws InterruptedException {
