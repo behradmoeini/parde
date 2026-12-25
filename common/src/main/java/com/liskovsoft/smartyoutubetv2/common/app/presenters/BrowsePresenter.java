@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
-
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.Pair;
 
@@ -48,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountCha
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HistoryExclusionData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.VideoLengthData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -57,8 +58,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -993,6 +996,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         AtomicInteger groupIndex = new AtomicInteger(-1);
         mHasContent = false;
+        // The rows and their next pages share the ids until the section is reloaded
+        Set<String> shownVideoIds = isHomeSection() && HomeData.instance(getContext()).isHideDuplicatesEnabled() ? new HashSet<>() : null;
 
         Disposable updateAction = groups
                 .subscribe(
@@ -1008,13 +1013,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                 }
 
                                 mHasContent = true; // before applying our filters
-                                VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet());
+                                VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet(), shownVideoIds);
+
+// SKIP EMPTY GROUPS
+                                if (videoGroup == null ||
+                                        videoGroup.getVideos() == null ||
+                                        videoGroup.getVideos().isEmpty()) {
+                                    continue;
+                                }
 
                                 if (TextUtils.isEmpty(videoGroup.getTitle())) {
                                     videoGroup.setTitle(getContext().getString(R.string.suggestions));
                                 }
 
                                 getView().updateSection(videoGroup);
+
                                 mBrowseProcessor.process(videoGroup);
 
                                 continueGroupIfNeeded(videoGroup, false);
@@ -1066,8 +1079,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             }
 
                             VideoGroup videoGroup = VideoGroup.from(baseGroup, mediaGroup);
+
                             appendLocalHistory(videoGroup);
+
+// SKIP EMPTY GROUPS
+                            if (videoGroup == null ||
+                                    videoGroup.getVideos() == null ||
+                                    videoGroup.getVideos().isEmpty()) {
+
+                                getView().showProgressBar(false);
+                                return;
+                            }
+
                             getView().updateSection(videoGroup);
+
                             mBrowseProcessor.process(videoGroup);
 
                             continueGroupIfNeeded(videoGroup);
@@ -1125,7 +1150,18 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             getView().showProgressBar(false);
 
                             VideoGroup videoGroup = VideoGroup.from(group, continueGroup);
+
+// SKIP EMPTY CONTINUATIONS
+                            if (videoGroup == null ||
+                                    videoGroup.getVideos() == null ||
+                                    videoGroup.getVideos().isEmpty()) {
+
+                                getView().showProgressBar(false);
+                                return;
+                            }
+
                             getView().updateSection(videoGroup);
+
                             mBrowseProcessor.process(videoGroup);
 
                             continueGroupIfNeeded(videoGroup, showLoading);

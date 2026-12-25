@@ -266,6 +266,7 @@
     <string name="settings_language_country">Language/Country</string>
     <string name="share_embed_link">Share embed link</string>
     <string name="card_text_scroll_factor">Card text scroll speed</string>
+    <string name="card_scroll_multiline">Multiline title scrolling</string>
     <string name="preferred_update_source">Select update source</string>
     <string name="hide_shorts">Hide shorts from Subscriptions</string>
     <string name="hide_shorts_channel">Hide shorts from a channel</string>
@@ -664,6 +665,7 @@
     <string name="dialog_notification">Notify via pop-up dialog</string>
     <string name="mark_as_watched">Mark as watched</string>
     <string name="player_ui_animations">Enable player UI animations</string>
+    <string name="disable_player_controls_dimming">Disable video dimming when player controls are visible</string>
     <string name="player_likes_count">Show likes/dislikes count</string>
     <string name="sorting_alphabetically2">Alphabetically (fast, animated previews)</string>
     <string name="sorting_default">Default (fast, animated previews)</string>
@@ -714,6 +716,7 @@
     <string name="hide_watched_from_notifications">Hide watched videos from Notifications</string>
     <string name="hide_unwanted_content">Hide content</string>
     <string name="hide_watched_from_home">Hide watched videos from Home</string>
+    <string name="hide_duplicates_from_home">Hide duplicate videos from Home</string>
     <string name="hide_watched_from_watch_later">Remove watched videos from Watch later playlist</string>
     <string name="remote_control_dial">Show in YouTube cast list (DIAL)</string>
     <string name="remote_control_permission">Background Remote control requires Overlay permission</string>
@@ -822,6 +825,11 @@
     <string name="app_restore_desc">NOTE: The backup zip should be copied to this folder manually or in file manager, use \'Open with\'</string>
     <string name="app_backup_desc">NOTE: The backup will be created in zip format</string>
     <string name="add_video_to_watch_later">Add to Watch later</string>
+    <string name="settings_keyword_filter">Keyword filter</string>
+    <string name="keyword_filter_add">Add keyword</string>
+    <string name="keyword_filter_remove">Remove keyword</string>
+    <string name="keyword_filter_list">Blocked keywords</string>
+    <string name="keyword_filter_confirm_remove">Remove keyword \"%s\" from the list?</string>
     <string name="remove_video_to_watch_later">Remove from Watch later</string>
     <string name="enable_conscrypt">Enable Conscrypt</string>
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>

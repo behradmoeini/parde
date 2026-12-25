@@ -71,10 +71,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_BLOCK_CHANNEL = 1L << 37;
     public static final long MENU_ITEM_ADD_TO_WATCH_LATER = 1L << 38;
     public static final long MENU_ITEM_START_MIX = 1L << 39;
-    public static final long MENU_ITEM_KEEP_OUT_OF_HISTORY = 1L << 39;
-    public static final long MENU_ITEM_SHUFFLE_PLAYLIST = 1L << 39;
-    public static final long MENU_ITEM_SHUFFLE_CHANNEL = 1L << 40;
-    public static final long MENU_ITEM_PLAY_IN_REVERSE = 1L << 39;
+    public static final long MENU_ITEM_KEEP_OUT_OF_HISTORY = 1L << 40;
+    public static final long MENU_ITEM_SHUFFLE_PLAYLIST = 1L << 41;
+    public static final long MENU_ITEM_SHUFFLE_CHANNEL = 1L << 42;
+    public static final long MENU_ITEM_PLAY_IN_REVERSE = 1L << 43;
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
     public static final int TOP_BUTTON_CHANGE_LANGUAGE = 1 << 1;
     public static final int TOP_BUTTON_SEARCH = 1 << 2;
@@ -89,11 +89,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_REMOVE_FROM_SUBSCRIPTIONS | MENU_ITEM_PLAY_NEXT | MENU_ITEM_OPEN_PLAYLIST
             | MENU_ITEM_SUBSCRIBE | MENU_ITEM_CLEAR_HISTORY | MENU_ITEM_ADD_TO_WATCH_LATER | MENU_ITEM_START_MIX
             | MENU_ITEM_KEEP_OUT_OF_HISTORY | MENU_ITEM_SHUFFLE_PLAYLIST | MENU_ITEM_SHUFFLE_CHANNEL | MENU_ITEM_PLAY_IN_REVERSE;
-||||||| base
-            | MENU_ITEM_SUBSCRIBE | MENU_ITEM_CLEAR_HISTORY;
-=======
-            | MENU_ITEM_PLAY_IN_REVERSE | MENU_ITEM_SUBSCRIBE | MENU_ITEM_CLEAR_HISTORY;
->>>>>>> theirs
     private static final Long[] MENU_ITEM_DEFAULT_ORDER = {
             MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START, MENU_ITEM_REMOVE_FROM_HISTORY,
             MENU_ITEM_STREAM_REMINDER, MENU_ITEM_RECENT_PLAYLIST, MENU_ITEM_ADD_TO_WATCH_LATER, MENU_ITEM_ADD_TO_PLAYLIST, MENU_ITEM_CREATE_PLAYLIST,
@@ -103,7 +98,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_KEEP_OUT_OF_HISTORY, MENU_ITEM_SAVE_REMOVE_PLAYLIST, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
             MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
             MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION, MENU_ITEM_UPDATE_CHECK,
-            MENU_ITEM_START_MIX
+            MENU_ITEM_START_MIX, MENU_ITEM_SHUFFLE_PLAYLIST, MENU_ITEM_SHUFFLE_CHANNEL, MENU_ITEM_PLAY_IN_REVERSE
     };
     public static final long UI_TWEAK_DEFAULT = UI_TWEAK_ROUNDED_CORNERS;
     @SuppressLint("StaticFieldLeak")
@@ -111,6 +106,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private final Context mContext;
     private final AppPrefs mPrefs;
     private boolean mIsCardMultilineTitleEnabled;
+    private boolean mIsCardMultilineScrollEnabled;
     private boolean mIsCardMultilineSubtitleEnabled;
     private boolean mIsCardTextAutoScrollEnabled;
     private int mCardTitleLinesNum;
@@ -151,6 +147,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         }
 
         return sInstance;
+    }
+
+    public boolean isCardMultilineScrollEnabled() {
+        return mIsCardMultilineScrollEnabled;
+    }
+
+    public void setCardMultilineScrollEnabled(boolean enable) {
+        mIsCardMultilineScrollEnabled = enable;
+        persistState();
     }
 
     public boolean isCardMultilineTitleEnabled() {
@@ -498,6 +503,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
         mIsModernUiEnabled = Helpers.parseBoolean(split, 24, true);
         mPlaylistsSorting = Helpers.parseInt(split, 25, PLAYLISTS_SORTING_LAST_UPDATED);
+        mIsCardMultilineScrollEnabled = Helpers.parseBoolean(split, 26, false);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -539,15 +545,12 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     private void persistStateInt() {
-        mPrefs.setProfileData(MAIN_UI_DATA, Helpers.mergeData(null,
-                mVideoGridScale, mUIScale, mColorSchemeIndex, mIsCardMultilineTitleEnabled,
-                mChannelCategorySorting, mPlaylistsStyle, mCardTitleLinesNum, mIsCardTextAutoScrollEnabled,
-                mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems,
-                mTopButtons,
-                null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
-                mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled,
-                mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks, mIsModernUiEnabled, mPlaylistsSorting));
+        mPrefs.setProfileData(MAIN_UI_DATA, Helpers.mergeData(null, mVideoGridScale, mUIScale, mColorSchemeIndex, mIsCardMultilineTitleEnabled, mChannelCategorySorting,
+                mPlaylistsStyle, mCardTitleLinesNum, mIsCardTextAutoScrollEnabled, mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled,
+                mCardTextScrollSpeed, mMenuItems, mTopButtons, null, mThumbQuality, mIsCardMultilineSubtitleEnabled,
+                Helpers.mergeList(mMenuItemsOrdered), mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled,
+                mCardPreviewType, mIsUnlocalizedTitlesEnabled, mUiTweaks, mIsModernUiEnabled, mPlaylistsSorting,
+                mIsCardMultilineScrollEnabled));
     }
 
     public static class ColorScheme {
