@@ -99,6 +99,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private List<String> mEnabledSubtitlesPerChannel;
     private Map<String, FormatItem> mSubtitleFormatsPerChannel;
     private boolean mIsSubtitlesPerChannelEnabled;
+    private boolean mIsSubtitlesVideoLanguageEnabled;
     private boolean mIsSpeedPerChannelEnabled;
     private final Map<String, SpeedItem> mSpeeds = new HashMap<>();
     private float mPitch;
@@ -518,6 +519,15 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setSubtitlesPerChannelEnabled(boolean enable) {
         mIsSubtitlesPerChannelEnabled = enable;
+        persistState();
+    }
+
+    public boolean isSubtitlesVideoLanguageEnabled() {
+        return mIsSubtitlesVideoLanguageEnabled;
+    }
+
+    public void setSubtitlesVideoLanguageEnabled(boolean enable) {
+        mIsSubtitlesVideoLanguageEnabled = enable;
         persistState();
     }
 
@@ -953,6 +963,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mSubtitleFormatsPerChannel = Helpers.parseMap(split, 64, Helpers::parseStr, ExoFormatItem::from);
         mIsHoldOkSpeedBoostEnabled = Helpers.parseBoolean(split, 65, false);
         mIsNoUiSeekEnabled = Helpers.parseBoolean(split, 66, false);
+        mIsSubtitlesVideoLanguageEnabled = Helpers.parseBoolean(split, 67, false);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -993,7 +1004,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled,
                 mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled, mSubtitleFormatsPerChannel,
-                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled));
+                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled));
     }
 
     @Override
