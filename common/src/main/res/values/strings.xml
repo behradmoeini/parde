@@ -817,4 +817,5 @@
     <string name="modern_off">Off</string>
     <string name="modern_try_again">Try again</string>
     <string name="player_seek_preview_size">Seek preview size</string>
+    <string name="bundled_font">Built-in font (Arabic and Latin)</string>
 </resources>
