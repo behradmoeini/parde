@@ -66,7 +66,9 @@ public class WhatsNewPresenter extends BasePresenter<Void> {
         }
 
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
-        dialog.appendStringsCategory(getContext().getString(R.string.update_changelog), notes);
+        for (OptionItem note : notes) {
+            dialog.appendSingleButton(note);
+        }
         dialog.showDialog(getContext().getString(R.string.update_changelog));
 
         return true;

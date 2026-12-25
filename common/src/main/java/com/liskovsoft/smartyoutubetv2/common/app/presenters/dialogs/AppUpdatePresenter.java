@@ -20,12 +20,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdateCheckerListener {
+    private static final long RETRY_DELAY_MS = 5_000;
     @SuppressLint("StaticFieldLeak")
     private static AppUpdatePresenter sInstance;
     private final AppUpdateChecker mUpdateChecker;
     private final AppDialogPresenter mSettingsPresenter;
     private final String[] mUpdateManifestUrls;
     private boolean mIsForceCheck;
+    private Runnable mShowLater;
 
     public AppUpdatePresenter(Context context) {
         super(context);
@@ -88,8 +90,16 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     }
 
     private void showUpdateDialog(String versionName, List<String> changelog, String apkPath) {
-        // Don't show update dialog if the player opened or the app is collapsed
-        if (getContext() == null || getViewManager().isPlayerInForeground() || !Utils.isAppInForegroundFixed()) {
+        if (getContext() == null) {
+            return;
+        }
+
+        Utils.removeCallbacks(mShowLater);
+
+        // Don't disturb a video or another app: offer it as soon as they are closed
+        if (getViewManager().isPlayerInForeground() || !Utils.isAppInForegroundFixed()) {
+            mShowLater = () -> showUpdateDialog(versionName, changelog, apkPath);
+            Utils.postDelayed(mShowLater, RETRY_DELAY_MS);
             return;
         }
 
@@ -98,7 +108,10 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                     GeneralData.instance(getContext()).setChangelog(changelog, versionName);
                     mUpdateChecker.installUpdate();
                 }, false));
-        mSettingsPresenter.appendStringsCategory(getContext().getString(R.string.update_changelog), createChangelogOptions(changelog));
+        // The changes are readable right away, without opening a submenu
+        for (OptionItem change : createChangelogOptions(changelog)) {
+            mSettingsPresenter.appendSingleButton(change);
+        }
         //mSettingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.show_again), optionItem -> {
         //    mUpdateChecker.enableUpdateCheck(optionItem.isSelected());
         //}, mUpdateChecker.isUpdateCheckEnabled()));

@@ -2,4 +2,5 @@
 # One to five short lines, plain words, nothing technical; for tiny things: Small bug fixes.
 # Lines starting with # are not shown. Set the date too (it lets the same line be used twice in a row).
 # 2026-12-24
-A new version is now offered in a window when you open the app.
+New versions are offered in a window soon after you open the app, with what they bring.
+Nothing pops up over a video any more: messages wait until you leave it.

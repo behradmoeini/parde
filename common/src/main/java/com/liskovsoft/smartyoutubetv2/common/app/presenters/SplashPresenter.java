@@ -43,7 +43,7 @@ import io.reactivex.disposables.Disposable;
 public class SplashPresenter extends BasePresenter<SplashView> {
     private static final String TAG = SplashPresenter.class.getSimpleName();
     private static final long APP_INIT_DELAY_MS = 10_000;
-    private static final long UPDATES_CHECK_DELAY_MS = 20_000;
+    private static final long UPDATES_CHECK_DELAY_MS = 5_000;
     @SuppressLint("StaticFieldLeak")
     private static SplashPresenter sInstance;
     private static boolean sRunOnce;
