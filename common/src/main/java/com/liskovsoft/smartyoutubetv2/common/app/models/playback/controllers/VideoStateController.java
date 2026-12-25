@@ -338,6 +338,13 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
+        if (isMusicVideo()) {
+            if (!isLiveEnd()) { // the speed is forced at the live end
+                getPlayerData().setMusicSpeed(speed);
+            }
+            return;
+        }
+
         getPlayerData().setSpeed(getVideo().channelId, speed);
     }
 
@@ -357,6 +364,11 @@ public class VideoStateController extends BasePlayerController {
 
     private void onSpeedClicked(boolean enabled) {
         if (getPlayer() == null || getVideo() == null) {
+            return;
+        }
+
+        if (isMusicVideo()) {
+            onSpeedLongClicked(enabled); // no toggle, the last speed belongs to the regular videos
             return;
         }
 
@@ -390,7 +402,7 @@ public class VideoStateController extends BasePlayerController {
 
         settingsPresenter.showDialog(getContext().getString(R.string.video_speed), () -> {
             State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
-            if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
+            if (state != null && getPlayerData().isSpeedPerVideoEnabled() && !isMusicVideo()) {
                 getStateService().save(new State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(getVideo().channelId)));
             }
         });
@@ -607,7 +619,7 @@ public class VideoStateController extends BasePlayerController {
         boolean isPositionActual = remainsMs > 1_000;
         boolean isLiveBroken = video.isLive && durationMs <= 30_000; // live without a history
         if (isPositionActual && !isLiveBroken) { // partially viewed
-            State state = new State(video, positionMs, durationMs, getPlayer().getSpeed());
+            State state = new State(video, positionMs, durationMs, getStateSpeed(video));
             getStateService().save(state);
             // Sync video. You could safely use it later to restore state.
             video.sync(state);
@@ -615,7 +627,7 @@ public class VideoStateController extends BasePlayerController {
             State prev = getStateService().getByVideoId(video.videoId);
             boolean newlyViewed = !isLiveBroken && (prev == null || prev.durationMs - prev.positionMs > 1_000);
             // Mark video as fully viewed. This could help to restore proper progress marker on the video card later.
-            getStateService().save(new State(video, durationMs, durationMs, getPlayer().getSpeed()));
+            getStateService().save(new State(video, durationMs, durationMs, getStateSpeed(video)));
             video.markFullyViewed();
             if (newlyViewed) {
                 // Persist at once. The delayed write is lost when the app is killed within 10 sec.
@@ -718,8 +730,10 @@ public class VideoStateController extends BasePlayerController {
         }
 
         // Speed
-        if (liveEnd || isMusicVideo()) {
+        if (liveEnd) {
             getPlayer().setSpeed(1.0f);
+        } else if (isMusicVideo()) {
+            getPlayer().setSpeed(getPlayerData().getMusicSpeed());
         } else {
             State state = getStateService().getByVideoId(item.videoId);
             float speed = getPlayerData().getSpeed(item.channelId);
@@ -796,6 +810,18 @@ public class VideoStateController extends BasePlayerController {
         } else {
             screensaverManager.disableChecked();
         }
+    }
+
+    /**
+     * The music speed is stored separately. Keep the speed that the user set for the same regular video.
+     */
+    private float getStateSpeed(Video video) {
+        if (!video.belongsToMusic()) {
+            return getPlayer().getSpeed();
+        }
+
+        State state = getStateService().getByVideoId(video.videoId);
+        return state != null ? state.speed : 1.0f;
     }
 
     private boolean isMusicVideo() {

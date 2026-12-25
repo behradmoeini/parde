@@ -68,6 +68,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mSeekPreviewScale;
     private float mSpeed;
     private float mLastSpeed;
+    private float mMusicSpeed;
     private boolean mIsAfrEnabled;
     private boolean mIsAfrFpsCorrectionEnabled;
     private boolean mIsAfrResSwitchEnabled;
@@ -665,6 +666,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * Music has its own speed. It doesn't depend on the speed of the regular videos.
+     */
+    public float getMusicSpeed() {
+        return mMusicSpeed;
+    }
+
+    public void setMusicSpeed(float speed) {
+        if (mMusicSpeed == speed) {
+            return;
+        }
+
+        mMusicSpeed = speed;
+        persistState();
+    }
+
     public float getLastSpeed() {
         return mLastSpeed;
     }
@@ -964,6 +981,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsHoldOkSpeedBoostEnabled = Helpers.parseBoolean(split, 65, false);
         mIsNoUiSeekEnabled = Helpers.parseBoolean(split, 66, false);
         mIsSubtitlesVideoLanguageEnabled = Helpers.parseBoolean(split, 67, false);
+        mMusicSpeed = Helpers.parseFloat(split, 68, 1.0f);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1004,7 +1022,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled,
                 mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled, mSubtitleFormatsPerChannel,
-                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled));
+                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled, mMusicSpeed));
     }
 
     @Override
