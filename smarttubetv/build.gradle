@@ -40,7 +40,9 @@ android {
 
         // The content of Universal apk
         ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'
+            if (!project.hasProperty('onlyAbi')) {
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
         }
     }
 
