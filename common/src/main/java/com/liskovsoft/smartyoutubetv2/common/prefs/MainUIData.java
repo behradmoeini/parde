@@ -78,6 +78,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
     public static final int TOP_BUTTON_CHANGE_LANGUAGE = 1 << 1;
     public static final int TOP_BUTTON_SEARCH = 1 << 2;
+    public static final int TOP_BUTTON_VIDEO_FILTER = 1 << 3;
     public static final int TOP_BUTTON_DEFAULT = TOP_BUTTON_SEARCH | TOP_BUTTON_BROWSE_ACCOUNTS;
     public static final long UI_TWEAK_ROUNDED_CORNERS = 1;
     public static final long UI_TWEAK_BUNDLED_FONT = 1 << 1;

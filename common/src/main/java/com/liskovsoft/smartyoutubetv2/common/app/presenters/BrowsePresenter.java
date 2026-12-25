@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.FolderEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.PasswordError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.VideoFilterEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
@@ -41,12 +42,14 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.FilteredGroupTracker;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HistoryExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.VideoLengthData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.text.Collator;
@@ -82,6 +85,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      * section (the classic interface keeps its behavior).
      */
     private boolean mIsChannelContent;
+    private final FilteredGroupTracker mFilteredGroups = new FilteredGroupTracker();
+    private boolean mHasContent;
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
     private long mLastUpdateTimeMs = -1;
@@ -657,6 +662,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         VideoGroup group = item.getGroup();
 
+        if (group != null && isSectionFiltered() && !mFilteredGroups.start(group)) {
+            return; // already loading
+        }
+
         continueGroup(group);
     }
 
@@ -983,6 +992,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         AtomicInteger groupIndex = new AtomicInteger(-1);
+        mHasContent = false;
 
         Disposable updateAction = groups
                 .subscribe(
@@ -997,6 +1007,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                     continue;
                                 }
 
+                                mHasContent = true; // before applying our filters
                                 VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet());
 
                                 if (TextUtils.isEmpty(videoGroup.getTitle())) {
@@ -1008,6 +1019,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                                 continueGroupIfNeeded(videoGroup, false);
                             }
+
+                            updateProgressBar();
                         },
                         error -> {
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
@@ -1119,18 +1132,22 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
-                            if (getView() != null) {
-                                getView().showProgressBar(false);
-                            }
+                            mFilteredGroups.stop(group);
+                            onContinueFinished();
                         },
-                        () -> {
-                            if (getView() != null) {
-                                getView().showProgressBar(false);
-                            }
-                        }
+                        this::onContinueFinished
                 );
 
         mActions.add(continueAction);
+    }
+
+    private void onContinueFinished() {
+        if (getView() == null) {
+            return;
+        }
+
+        updateProgressBar();
+        showFilterErrorIfNeeded();
     }
 
     private void authCheck(boolean check, Runnable callback) {
@@ -1167,13 +1184,17 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      * Most tiny ui has 8 cards in a row or 24 in grid.
      */
     private void continueGroupIfNeeded(VideoGroup group, boolean showLoading) {
-        if (MediaServiceManager.instance().shouldContinueTheGroup(getContext(), group, isGridSection())) {
+        boolean shouldContinue = isSectionFiltered() ? mFilteredGroups.shouldContinue(group) :
+                MediaServiceManager.instance().shouldContinueTheGroup(getContext(), group, isGridSection());
+
+        if (shouldContinue) {
             continueGroup(group, showLoading);
         }
     }
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        mFilteredGroups.clear();
         Utils.removeCallbacks(mRefreshSection);
         mIsRefreshPending = false;
         mLastUpdateTimeMs = -1;
@@ -1449,9 +1470,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
-        getView().showProgressBar(false);
+        updateProgressBar();
+
+        // Don't treat the filtered content as a loading error. It makes no sense to refresh the section periodically.
+        if (error == null && mHasContent && isSectionFiltered()) {
+            showFilterErrorIfNeeded();
+            return;
+        }
 
         if (getView().isEmpty() || error != null) {
+            mHasContent = false; // don't replace this error with the filter one
             ErrorFragmentData errorFragmentData;
             if (error != null && !Helpers.containsAny(error.getMessage(), "fromNullable result is null")) {
                 errorFragmentData = new CategoryEmptyError(getContext(), error);
@@ -1477,6 +1505,26 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (!mIsViewPaused) {
             Utils.removeCallbacks(mRefreshSection);
             Utils.postDelayed(mRefreshSection, 30_000);
+        }
+    }
+
+    private boolean isSectionFiltered() {
+        return isHomeSection() && VideoLengthData.instance(getContext()).isFilterEnabled();
+    }
+
+    /**
+     * Keep the progress bar while a filtered section is still empty. One of the next pages may contain a match.
+     */
+    private void updateProgressBar() {
+        getView().showProgressBar(isSectionFiltered() && getView().isEmpty() && hasPendingActions());
+    }
+
+    /**
+     * Shown when all pages are loaded but no video matches the filter
+     */
+    private void showFilterErrorIfNeeded() {
+        if (mHasContent && isSectionFiltered() && getView().isEmpty() && !hasPendingActions()) {
+            getView().showError(new VideoFilterEmptyError(getContext()));
         }
     }
 

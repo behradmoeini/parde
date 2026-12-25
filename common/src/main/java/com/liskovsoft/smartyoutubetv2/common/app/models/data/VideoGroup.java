@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.VideoLengthData;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -456,7 +457,7 @@ public class VideoGroup {
     }
 
     public void add(int idx, Video video) {
-        if (video == null || video.isEmpty() || isChannelBlocked(video)) {
+        if (video == null || video.isEmpty() || isChannelBlocked(video) || isHiddenByLength(video)) {
             return;
         }
 
@@ -528,6 +529,17 @@ public class VideoGroup {
         }
 
         return state.positionMs * 100f / state.durationMs;
+    }
+
+    /**
+     * NOTE: Home only. Playlists, history, queue etc should stay complete.
+     */
+    private boolean isHiddenByLength(Video video) {
+        if (getType() != MediaGroup.TYPE_HOME || video.isContinuationButton()) {
+            return false;
+        }
+
+        return VideoLengthData.instance(GlobalPreferences.context()).isHidden(video.getDurationMs());
     }
 
     private boolean isWatchedSuggestion(Video video) {
