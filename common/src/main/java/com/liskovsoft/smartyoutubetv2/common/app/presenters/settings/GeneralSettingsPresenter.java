@@ -1032,9 +1032,12 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_OPEN_DESCRIPTION, R.string.action_video_info);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_COMMENTS, R.string.open_comments);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_PLAYLIST, R.string.open_playlist);
+        menuNames.put(MainUIData.MENU_ITEM_PLAY_IN_REVERSE, R.string.play_playlist_in_reverse);
         menuNames.put(MainUIData.MENU_ITEM_BLOCK_CHANNEL, R.string.dialog_block_channel);
         menuNames.put(MainUIData.MENU_ITEM_START_MIX, R.string.start_mix);
         menuNames.put(MainUIData.MENU_ITEM_KEEP_OUT_OF_HISTORY, R.string.keep_out_of_history);
+        menuNames.put(MainUIData.MENU_ITEM_SHUFFLE_PLAYLIST, R.string.shuffle_playlist);
+        menuNames.put(MainUIData.MENU_ITEM_SHUFFLE_CHANNEL, R.string.shuffle_channel);
 
         for (ContextMenuProvider provider : new ContextMenuManager(getContext()).getProviders()) {
             menuNames.put(provider.getId(), provider.getTitleResId());

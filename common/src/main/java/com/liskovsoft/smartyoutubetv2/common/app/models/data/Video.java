@@ -100,6 +100,7 @@ public final class Video {
     public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
+    public boolean isReversed;
     public String searchQuery;
     private int startSegmentNum;
     private long liveDurationMs = -1;

@@ -305,11 +305,11 @@ public class SuggestionsController extends BasePlayerController {
             // NOTE: don't mark as 'fromQueue' here: the method is also used to show the next title.
             // The item is marked when it's actually opened (see VideoLoaderController.loadNext).
             result = next;
-        } else if (!getVideo().isShuffled &&
+        } else if (!getVideo().isShuffled && !getVideo().isReversed &&
                 Helpers.startsWith(getVideo().getPlaylistId(), "RD") &&
                 getVideo().hasNextPlaylist()) {
             result = Video.from(getVideo().nextMediaItem);
-        } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
+        } else if (mNextSectionVideo != null && !getVideo().isShuffled && !getVideo().isReversed) {
             result = mNextSectionVideo;
         } else if (getVideo().belongsToShortsGroup() && !getVideo().isShuffled) {
             // Stay inside the Shorts feed. YouTube's next suggestion for a Short is usually a regular video.
