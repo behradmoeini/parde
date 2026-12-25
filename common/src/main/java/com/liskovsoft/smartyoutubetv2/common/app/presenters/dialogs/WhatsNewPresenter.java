@@ -6,7 +6,6 @@ import android.content.pm.PackageManager.NameNotFoundException;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
@@ -55,21 +54,16 @@ public class WhatsNewPresenter extends BasePresenter<Void> {
             return false;
         }
 
-        List<OptionItem> notes = new ArrayList<>();
-
-        for (String line : loadNotes(getContext())) {
-            notes.add(UiOptionItem.from(line));
-        }
+        List<String> notes = loadNotes(getContext());
 
         if (notes.isEmpty()) {
             return false;
         }
 
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
-        for (OptionItem note : notes) {
-            dialog.appendSingleButton(note);
-        }
-        dialog.showDialog(getContext().getString(R.string.update_changelog));
+        dialog.appendNotes(null, notes);
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.whats_new_close), item -> dialog.closeDialog()));
+        dialog.showDialog(getContext().getString(R.string.whats_new));
 
         return true;
     }

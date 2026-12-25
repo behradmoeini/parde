@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.RailModel;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernDirection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
@@ -320,9 +321,9 @@ public class ModernNavRail extends FrameLayout {
                 return false;
             }
 
-            // Leave the rail only to the right. Left, above the first and below the last item are dead ends.
+            // Leave the rail only to the content. The other side, above the first and below the last item are dead ends.
             int index = mItems.indexOf(v);
-            return keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+            return ModernDirection.isStartKey(v, keyCode)
                     || (keyCode == KeyEvent.KEYCODE_DPAD_UP && index == firstVisibleIndex())
                     || (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && index == mItems.size() - 1);
         });

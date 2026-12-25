@@ -3,14 +3,19 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.leanback.preference.LeanbackPreferenceFragment;
 import androidx.leanback.preference.LeanbackSettingsFragment;
+import androidx.leanback.widget.BaseGridView;
 import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
@@ -22,18 +27,22 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.CommentsPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.CommentsPreferenceDialogFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.NotesPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.RadioListPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.preference.LeanbackListPreferenceDialogFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernMenuIcons;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @SuppressWarnings("deprecation")
@@ -334,6 +343,19 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
             return view;
         }
 
+        @Override
+        public void onViewCreated(View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+
+            // A text at the top can't have the focus: start from the first control below it
+            PreferenceScreen screen = getPreferenceScreen();
+
+            if (screen != null && screen.getPreferenceCount() > 1 && screen.getPreference(0) instanceof NotesPreference
+                    && getListView() instanceof BaseGridView) {
+                ((BaseGridView) getListView()).setSelectedPosition(1);
+            }
+        }
+
         private void initPrefs() {
             PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(mExtractedContext);
             setPreferenceScreen(screen);
@@ -349,6 +371,37 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
                     if (category.options != null) {
                         screen.addPreference(mManager.createPreference(category));
                     }
+                }
+            }
+
+            if (MainUIData.instance(mExtractedContext).isModernUiEnabled()) {
+                addIcons(screen);
+            }
+        }
+
+        private void addIcons(PreferenceScreen screen) {
+            List<CharSequence> titles = new ArrayList<>();
+
+            for (int i = 0; i < screen.getPreferenceCount(); i++) {
+                titles.add(screen.getPreference(i).getTitle());
+            }
+
+            int[] icons = ModernMenuIcons.forTitles(mExtractedContext, titles);
+
+            if (icons == null) {
+                return;
+            }
+
+            for (int i = 0; i < icons.length; i++) {
+                Preference preference = screen.getPreference(i);
+                // Texts of the rows without an icon stay in line with the others
+                preference.setIconSpaceReserved(true);
+                Drawable icon = icons[i] != 0 ? AppCompatResources.getDrawable(mExtractedContext, icons[i]) : null;
+
+                if (icon != null) {
+                    icon = DrawableCompat.wrap(icon.mutate());
+                    DrawableCompat.setTintList(icon, ContextCompat.getColorStateList(mExtractedContext, R.color.modern_pill_text));
+                    preference.setIcon(icon);
                 }
             }
         }

@@ -36,6 +36,8 @@
     <string name="video_buffer_size_med">متوسط</string>
     <string name="video_buffer_size_high">بالا</string>
     <string name="update_changelog">تغییرات نسخه</string>
+    <string name="whats_new">تازه‌ها</string>
+    <string name="whats_new_close">باشه</string>
     <string name="install_update">نصب بروزرسانی</string>
     <string name="section_is_empty">چیزی اینجا نیست.</string>
     <string name="dialog_add_to_playlist">افزودن/حذف از فهرست پخش</string>
@@ -784,4 +786,26 @@
     <string name="repeat_mode_loop_list">تکرار کل فهرست پخش</string>
     <string name="settings_advanced">پیشرفته</string>
     <string name="video_quality">کیفیت</string>
+    <string name="settings_accounts_desc">ورود و عوض کردن حساب</string>
+    <string name="settings_remote_desc">کنترل برنامه با گوشی</string>
+    <string name="settings_language_desc">زبان برنامه و کشور</string>
+    <string name="settings_general_desc">پخش در پس‌زمینه، منوها و دکمه‌ها</string>
+    <string name="settings_ui_desc">رنگ‌ها، کارت‌ها و بخش‌ها</string>
+    <string name="settings_player_desc">سرعت، بزرگ‌نمایی و دکمه‌های پخش</string>
+    <string name="settings_subtitles_desc">زبان، اندازه و شکل زیرنویس</string>
+    <string name="settings_search_desc">پیشنهادها و سابقه‌ی جستجو</string>
+    <string name="settings_sponsorblock_desc">رد کردن تبلیغ‌های داخل ویدیو</string>
+    <string name="settings_dearrow_desc">عنوان‌ها و عکس‌های بهتر</string>
+    <string name="settings_backup_desc">ذخیره و برگرداندن تنظیمات</string>
+    <string name="settings_about_desc">نسخه و بروزرسانی</string>
+    <string name="start_mix">شروع میکس</string>
+    <string name="shuffle_channel">پخش درهم کانال</string>
+    <string name="shuffle_playlist">پخش درهم فهرست پخش</string>
+    <string name="volume_normalization_enable">یکسان کردن بلندی صدا</string>
+    <string name="volume_normalization_disable">خاموش کردن یکسان‌سازی صدا</string>
+    <string name="keep_out_of_history">در تاریخچه نیاید</string>
+    <string name="add_to_history_again">دوباره در تاریخچه بیاید</string>
+    <string name="remove_several_from_history">حذف چند ویدیو از تاریخچه</string>
+    <string name="move_to_folder">انتقال به پوشه</string>
+    <string name="new_folder">پوشه‌ی جدید</string>
 </resources>

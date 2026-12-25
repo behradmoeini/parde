@@ -7,7 +7,6 @@ import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -16,7 +15,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdateCheckerListener {
@@ -103,15 +101,15 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             return;
         }
 
+        // The changes are readable right away, without opening a submenu
+        if (changelog != null && !changelog.isEmpty()) {
+            mSettingsPresenter.appendNotes(getContext().getString(R.string.whats_new), changelog);
+        }
         mSettingsPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.install_update), optionItem -> {
                     GeneralData.instance(getContext()).setChangelog(changelog, versionName);
                     mUpdateChecker.installUpdate();
                 }, false));
-        // The changes are readable right away, without opening a submenu
-        for (OptionItem change : createChangelogOptions(changelog)) {
-            mSettingsPresenter.appendSingleButton(change);
-        }
         //mSettingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.show_again), optionItem -> {
         //    mUpdateChecker.enableUpdateCheck(optionItem.isSelected());
         //}, mUpdateChecker.isUpdateCheckEnabled()));
@@ -145,16 +143,6 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                 return getContext().getString(R.string.install_update);
             }
         });
-    }
-
-    private List<OptionItem> createChangelogOptions(List<String> changelog) {
-        List<OptionItem> options = new ArrayList<>();
-
-        for (String change : changelog) {
-            options.add(UiOptionItem.from(change));
-        }
-
-        return options;
     }
 
     private String createChangelog(List<String> changelog) {

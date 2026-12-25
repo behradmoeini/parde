@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <size android:width="@dimen/modern_player_button_icon" android:height="@dimen/modern_player_button_icon" />
+    <size android:width="@dimen/modern_panel_indicator" android:height="@dimen/modern_panel_indicator" />
     <solid android:color="@android:color/transparent" />
 </shape>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text to read in a dialog. No background and no focus: it must not look like a button.
+     Vertical space is in the margins, the preference library resets the padding. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/modern_panel_item_padding_start"
+    android:paddingEnd="@dimen/modern_panel_item_padding_end">
+
+    <TextView
+        android:id="@+id/modern_notes_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/modern_panel_text_padding"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:textColor="@color/modern_text_secondary"
+        android:textSize="@dimen/modern_player_time_size" />
+
+    <TextView
+        android:id="@+id/modern_notes_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/modern_panel_text_padding"
+        android:layout_marginBottom="@dimen/modern_notes_bottom"
+        android:lineSpacingMultiplier="1.15"
+        android:textColor="@color/modern_text_primary"
+        android:textSize="@dimen/modern_rail_label_size" />
+</LinearLayout>

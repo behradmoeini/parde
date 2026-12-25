@@ -26,68 +26,52 @@
         android:paddingBottom="@dimen/modern_settings_list_top"
         android:requiresFadingEdge="vertical" />
 
-    <View
-        android:layout_width="@dimen/modern_rail_divider"
-        android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
-        android:background="@color/modern_white_10" />
-
-    <TextView
-        android:id="@+id/modern_dialog_page_options_title"
-        android:layout_width="@dimen/modern_dialog_page_options_width"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:maxLines="2"
-        android:paddingStart="@dimen/modern_settings_row_padding"
-        android:paddingEnd="@dimen/modern_settings_row_padding"
-        android:textColor="@color/modern_text_primary"
-        android:textSize="@dimen/modern_dialog_page_options_title_size"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <androidx.leanback.widget.VerticalGridView
-        android:id="@+id/modern_dialog_page_options"
+    <!-- The choices of the focused entry -->
+    <FrameLayout
+        android:id="@+id/modern_dialog_page_panel"
         android:layout_width="@dimen/modern_dialog_page_options_width"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginTop="@dimen/modern_dialog_page_options_top"
-        android:clipToPadding="false"
-        android:fadingEdgeLength="@dimen/modern_settings_row_height"
-        android:paddingBottom="@dimen/modern_settings_list_top"
-        android:requiresFadingEdge="vertical"
-        android:visibility="gone" />
-
-    <LinearLayout
-        android:id="@+id/modern_dialog_page_preview"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginEnd="@dimen/modern_settings_title_x"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
+        android:layout_marginTop="@dimen/modern_settings_list_top"
+        android:layout_marginBottom="@dimen/modern_settings_cards_bottom"
+        android:background="@drawable/modern_settings_panel_bg"
+        android:paddingStart="@dimen/modern_panel_padding"
+        android:paddingEnd="@dimen/modern_panel_padding"
+        android:visibility="invisible">
 
         <TextView
-            android:id="@+id/modern_dialog_page_preview_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
+            android:id="@+id/modern_dialog_page_options_title"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/modern_dialog_page_options_top"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
             android:includeFontPadding="false"
-            android:textColor="@color/modern_text_primary"
-            android:textSize="@dimen/modern_settings_preview_title"
-            android:textStyle="bold" />
+            android:paddingStart="@dimen/modern_dialog_page_row_padding_h"
+            android:paddingEnd="@dimen/modern_dialog_page_row_padding_h"
+            android:singleLine="true"
+            android:textColor="@color/modern_text_secondary"
+            android:textAlignment="viewStart"
+            android:textSize="@dimen/modern_tile_meta_size" />
+
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/modern_dialog_page_options"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/modern_dialog_page_options_top"
+            android:layout_marginBottom="@dimen/modern_panel_padding" />
 
         <TextView
-            android:id="@+id/modern_dialog_page_preview_summary"
-            android:layout_width="wrap_content"
+            android:id="@+id/modern_dialog_page_notes"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:textColor="@color/modern_text_secondary"
-            android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
-    </LinearLayout>
+            android:layout_marginTop="@dimen/modern_dialog_page_options_top"
+            android:lineSpacingMultiplier="1.15"
+            android:paddingStart="@dimen/modern_dialog_page_row_padding_h"
+            android:paddingTop="@dimen/modern_dialog_page_row_padding_v"
+            android:paddingEnd="@dimen/modern_dialog_page_row_padding_h"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="@dimen/modern_rail_label_size"
+            android:visibility="gone" />
+    </FrameLayout>
 </merge>

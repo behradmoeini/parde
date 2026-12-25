@@ -9,6 +9,10 @@
     <color name="modern_icon_inactive">#B3FFFFFF</color>
     <color name="modern_on_light">#0F0F0F</color>
     <color name="modern_text_on_light_secondary">#606060</color>
+    <!-- Cards, rows and panels over the background -->
+    <color name="modern_surface">#1F1F1F</color>
+    <color name="modern_panel_bg">#212121</color>
+    <color name="modern_black_10">#1A000000</color>
     <color name="modern_white_10">#1AFFFFFF</color>
     <color name="modern_white_20">#33FFFFFF</color>
     <color name="modern_white_30">#4DFFFFFF</color>

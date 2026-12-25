@@ -92,17 +92,11 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
-        List<OptionItem> changelog = new ArrayList<>();
-
-        for (String change : changes) {
-            changelog.add(UiOptionItem.from(change));
-        }
-
         String title = String.format("%s %s",
-                getContext().getString(R.string.update_changelog),
+                getContext().getString(R.string.whats_new),
                 AppInfoHelpers.getAppVersionName(getContext()));
 
-        settingsPresenter.appendStringsCategory(title, changelog);
+        settingsPresenter.appendNotes(title, changes);
     }
 
     private void appendLinks(AppDialogPresenter settingsPresenter) {

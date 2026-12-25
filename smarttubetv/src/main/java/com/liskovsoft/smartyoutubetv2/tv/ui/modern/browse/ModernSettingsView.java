@@ -4,10 +4,15 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Space;
 import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
@@ -19,22 +24,20 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Settings page: title, list of categories on the start side, preview of the focused category on the end side.<br/>
- * Opening a category shows its full SmartTube options in the side panel.
+ * Settings page: a card for every category, all of them on one screen.<br/>
+ * Opening a category shows its options as a page.
  */
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
 public class ModernSettingsView extends FrameLayout implements ModernSection {
+    private static final int COLUMNS = 3;
     private final LinearLayout mList;
-    private final ImageView mPreviewIcon;
-    private final TextView mPreviewTitle;
-    private final View mPreview;
+    private final List<View> mCards = new ArrayList<>();
     private final List<SettingsItem> mItems = new ArrayList<>();
     private final int mOffsetTop;
     private int mLastIndex;
@@ -49,9 +52,6 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
 
         ((TextView) findViewById(R.id.modern_settings_title)).setText(ModernText.sentenceCase(title));
         mList = findViewById(R.id.modern_settings_list);
-        mPreview = findViewById(R.id.modern_settings_preview);
-        mPreviewIcon = findViewById(R.id.modern_settings_preview_icon);
-        mPreviewTitle = findViewById(R.id.modern_settings_preview_title);
     }
 
     @Override
@@ -69,35 +69,71 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
         boolean hadFocus = mList.hasFocus();
         mItems.clear();
         mItems.addAll(group.getItems());
-        mList.removeAllViews();
+        createCards();
 
-        for (SettingsItem item : mItems) {
-            mList.addView(createRow(item));
-        }
-
-        if (hadFocus && mList.getChildCount() > 0) {
+        if (hadFocus) {
             focusContent();
-        } else if (!mItems.isEmpty()) {
-            showPreview(mItems.get(clampIndex(mLastIndex)));
         }
     }
 
-    private View createRow(SettingsItem item) {
-        View row = LayoutInflater.from(getContext()).inflate(R.layout.modern_settings_row, mList, false);
-        TextView text = row.findViewById(R.id.modern_settings_row_text);
-        text.setText(ModernText.sentenceCase(item.title));
-        row.setOnClickListener(v -> {
+    private void createCards() {
+        mList.removeAllViews();
+        mCards.clear();
+        int gap = getResources().getDimensionPixelSize(R.dimen.modern_settings_card_gap);
+        LinearLayout row = null;
+
+        for (int i = 0; i < mItems.size(); i++) {
+            if (i % COLUMNS == 0) {
+                row = new LinearLayout(getContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+                params.topMargin = i > 0 ? gap : 0;
+                mList.addView(row, params);
+            } else {
+                addSpace(row, gap, 0);
+            }
+
+            View card = createCard(row, mItems.get(i), i);
+            mCards.add(card);
+            row.addView(card);
+        }
+
+        // Cards of an incomplete last row are as wide as the others
+        for (int i = mItems.size(); row != null && i % COLUMNS != 0; i++) {
+            addSpace(row, gap, 0);
+            addSpace(row, 0, 1);
+        }
+    }
+
+    private static void addSpace(LinearLayout row, int width, int weight) {
+        row.addView(new Space(row.getContext()), new LinearLayout.LayoutParams(width, 1, weight));
+    }
+
+    private View createCard(ViewGroup parent, SettingsItem item, int index) {
+        View card = LayoutInflater.from(getContext()).inflate(R.layout.modern_settings_card, parent, false);
+        ((TextView) card.findViewById(R.id.modern_settings_card_title)).setText(ModernText.sentenceCase(item.title));
+
+        TextView description = card.findViewById(R.id.modern_settings_card_description);
+        description.setText(item.description);
+        description.setVisibility(item.description != null ? View.VISIBLE : View.GONE);
+
+        int iconResId = ModernIcons.forSettings(item.imageResId);
+        ImageView icon = card.findViewById(R.id.modern_settings_card_icon);
+        ImageViewCompat.setImageTintList(icon, ContextCompat.getColorStateList(getContext(), R.color.modern_pill_text));
+        icon.setImageResource(iconResId);
+        card.findViewById(R.id.modern_settings_card_circle).setVisibility(iconResId > 0 ? View.VISIBLE : View.GONE);
+
+        card.setOnClickListener(v -> {
             if (item.onClick != null) {
                 openWithPassword(item);
             }
         });
-        row.setOnFocusChangeListener((v, hasFocus) -> {
+        card.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
-                mLastIndex = mList.indexOfChild(v);
-                showPreview(item);
+                mLastIndex = index;
             }
         });
-        return row;
+        return card;
     }
 
     /**
@@ -130,21 +166,8 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
         item.onClick.run();
     }
 
-    private void showPreview(SettingsItem item) {
-        mPreviewTitle.setText(ModernText.sentenceCase(item.title));
-        int icon = ModernIcons.forSettings(item.imageResId);
-        if (icon > 0) {
-            mPreviewIcon.setImageResource(icon);
-            mPreviewIcon.setVisibility(View.VISIBLE);
-        } else {
-            mPreviewIcon.setVisibility(View.GONE);
-        }
-        mPreview.setAlpha(0.6f);
-        mPreview.animate().alpha(1f).setDuration(ModernTheme.ANIM_FAST_MS);
-    }
-
     private int clampIndex(int index) {
-        return Math.max(0, Math.min(index, mList.getChildCount() - 1));
+        return Math.max(0, Math.min(index, mCards.size() - 1));
     }
 
     @Override
@@ -160,6 +183,7 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
     @Override
     public void clear() {
         mItems.clear();
+        mCards.clear();
         mList.removeAllViews();
     }
 
@@ -176,8 +200,8 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
     @Override
     public void setPosition(int index) {
         mLastIndex = index;
-        if (index >= 0 && index < mList.getChildCount()) {
-            mList.getChildAt(index).requestFocus();
+        if (index >= 0 && index < mCards.size()) {
+            mCards.get(index).requestFocus();
         }
     }
 
@@ -189,6 +213,6 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
     @Override
     public boolean focusContent() {
         // Back to the last opened category, like the reference
-        return mList.getChildCount() > 0 && mList.getChildAt(clampIndex(mLastIndex)).requestFocus();
+        return !mCards.isEmpty() && mCards.get(clampIndex(mLastIndex)).requestFocus();
     }
 }

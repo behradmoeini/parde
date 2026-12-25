@@ -260,12 +260,11 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             // The row is clipped a little before the content start: room for the focus plate,
             // previous tiles never slide under the navigation rail
             int clipRoom = getResources().getDimensionPixelSize(R.dimen.modern_tile_clip_room);
-            mItems.setPadding(clipRoom, mItems.getPaddingTop(), mItems.getPaddingRight(), mItems.getPaddingBottom());
+            mItems.setPaddingRelative(clipRoom, mItems.getPaddingTop(), mItems.getPaddingEnd(), mItems.getPaddingBottom());
             ViewGroup.MarginLayoutParams itemsParams = (ViewGroup.MarginLayoutParams) mItems.getLayoutParams();
-            itemsParams.leftMargin = mContentLeft - clipRoom;
+            itemsParams.setMarginStart(mContentLeft - clipRoom);
             mItems.setLayoutParams(itemsParams);
             ViewGroup.MarginLayoutParams titleParams = (ViewGroup.MarginLayoutParams) mTitle.getLayoutParams();
-            titleParams.leftMargin = mContentLeft;
             titleParams.setMarginStart(mContentLeft);
             mTitle.setLayoutParams(titleParams);
             mItems.setWindowAlignment(BaseGridView.WINDOW_ALIGN_NO_EDGE);

@@ -45,6 +45,17 @@ public class OptionCategory {
         return new OptionCategory(title, Collections.emptyList(), TYPE_STEPPER, -1, stepper);
     }
 
+    /**
+     * Text to read, one paragraph per line. Can't be focused or clicked.
+     */
+    public static OptionCategory notes(CharSequence title, List<String> lines) {
+        List<OptionItem> items = new ArrayList<>();
+        for (String line : lines) {
+            items.add(UiOptionItem.from(line));
+        }
+        return new OptionCategory(title, items, TYPE_NOTES);
+    }
+
     public static OptionCategory from(int id, int type, CharSequence title, List<OptionItem> options) {
         return new OptionCategory(title, options, type, id);
     }
@@ -78,6 +89,7 @@ public class OptionCategory {
     public static final int TYPE_CHAT = 6;
     public static final int TYPE_COMMENTS = 7;
     public static final int TYPE_STEPPER = 8;
+    public static final int TYPE_NOTES = 9;
     public final int id;
     public final int type;
     public final CharSequence title;

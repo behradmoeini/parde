@@ -8,9 +8,9 @@
     android:gravity="center_vertical"
     android:minHeight="@dimen/modern_dialog_page_row_min_height"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/modern_settings_row_padding"
+    android:paddingStart="@dimen/modern_dialog_page_row_padding_h"
     android:paddingTop="@dimen/modern_dialog_page_row_padding_v"
-    android:paddingEnd="@dimen/modern_settings_row_padding"
+    android:paddingEnd="@dimen/modern_dialog_page_row_padding_h"
     android:paddingBottom="@dimen/modern_dialog_page_row_padding_v">
 
     <LinearLayout
@@ -30,6 +30,7 @@
             android:includeFontPadding="false"
             android:maxLines="2"
             android:textColor="@color/modern_pill_text"
+            android:textAlignment="viewStart"
             android:textSize="@dimen/modern_rail_label_size" />
 
         <TextView
@@ -42,6 +43,7 @@
             android:includeFontPadding="false"
             android:maxLines="2"
             android:textColor="@color/modern_pref_summary"
+            android:textAlignment="viewStart"
             android:textSize="@dimen/modern_dialog_page_summary_size" />
     </LinearLayout>
 

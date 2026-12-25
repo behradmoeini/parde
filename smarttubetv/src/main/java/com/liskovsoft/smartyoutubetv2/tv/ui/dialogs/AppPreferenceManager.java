@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.CommentsPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StepperPreference;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.NotesPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreference;
 
 import java.util.ArrayList;
@@ -75,6 +76,8 @@ public class AppPreferenceManager {
                 return createCommentsPreference(category);
             case OptionCategory.TYPE_STEPPER:
                 return createStepperPreference(category);
+            case OptionCategory.TYPE_NOTES:
+                return new NotesPreference(mContext, category);
         }
 
         throw  new IllegalStateException("Can't find matched preference for type: " + category.type);

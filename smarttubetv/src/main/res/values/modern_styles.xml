@@ -74,11 +74,13 @@
         <item name="android:selectableItemBackground">@drawable/modern_pref_item_bg</item>
         <item name="modernBackground">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
-        <item name="modernPrefPanelBackground">?attr/modernBackground</item>
-        <item name="modernPrefTitleBackground">?attr/modernBackground</item>
+        <item name="modernPrefPanelBackground">@color/modern_panel_bg</item>
+        <item name="modernPrefTitleBackground">@color/modern_panel_bg</item>
         <item name="modernPrefItemTextColor">@color/modern_pill_text</item>
+        <item name="modernPrefItemTextSize">@dimen/modern_rail_label_size</item>
         <item name="modernPrefRadioButton">@drawable/modern_pref_radio</item>
         <item name="modernPrefCheckBox">@drawable/modern_pref_checkbox</item>
+        <item name="modernPrefSwitch">@drawable/modern_switch</item>
         <item name="modernPrefChatBubble">@color/modern_white_10</item>
         <item name="modernPrefChatBubbleFocused">@color/modern_white_20</item>
         <item name="modernPrefDuplicateState">true</item>

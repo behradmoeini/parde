@@ -50,6 +50,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernDirection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStatePage;
@@ -427,7 +428,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
     @Override
     public void onExpandChanged(float fraction) {
-        float shift = mRail.getExpandShift() * fraction;
+        float shift = mRail.getExpandShift() * fraction * (ModernDirection.isRtl(mRail) ? -1 : 1);
         mContent.setTranslationX(shift);
         // The clock and the logo stay at the end of the screen, only the search group follows the content
         mTopBar.findViewById(R.id.modern_top_bar_search_group).setTranslationX(shift);
@@ -443,12 +444,12 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     // Internal
 
     private boolean routeKey(int keyCode) {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && mRail.hasFocus()) {
+        if (ModernDirection.isEndKey(mRail, keyCode) && mRail.hasFocus()) {
             focusOnContent();
             return true;
         }
 
-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !mRail.hasFocus() && isAtStartEdge()) {
+        if (ModernDirection.isStartKey(mRail, keyCode) && !mRail.hasFocus() && isAtStartEdge()) {
             if (mSection instanceof ModernSideListView && ((ModernSideListView) mSection).onStartEdge()) {
                 return true;
             }
@@ -468,7 +469,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     }
 
     /**
-     * Left from the first column (or from the top bar) enters the rail.
+     * Start key (left, in the right-to-left languages right) from the first column (or from the top bar) enters the rail.
      */
     private boolean isAtStartEdge() {
         View focused = getView() != null ? getView().findFocus() : null;
@@ -477,13 +478,14 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             return false;
         }
 
-        Boolean gridEdge = isAtGridEdge(focused, View.FOCUS_LEFT);
+        int start = ModernDirection.focusStart(mRail);
+        Boolean gridEdge = isAtGridEdge(focused, start);
 
         if (gridEdge != null) {
             return gridEdge;
         }
 
-        View next = focused.focusSearch(View.FOCUS_LEFT);
+        View next = focused.focusSearch(start);
         return next == null || next == focused || isInside(next, mRail);
     }
 
@@ -525,12 +527,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
                 if (position != RecyclerView.NO_POSITION && grid.getLayoutManager() != null) {
                     boolean horizontal = grid instanceof HorizontalGridView;
 
-                    if (direction == View.FOCUS_LEFT) {
+                    if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) { // the start edge
                         if (horizontal) {
                             return position == 0;
                         }
                         if (!isSingleColumn(grid)) {
-                            return child.getLeft() <= minChildLeft(grid);
+                            return direction == View.FOCUS_LEFT
+                                    ? child.getLeft() <= minChildLeft(grid) : child.getLeft() >= maxChildLeft(grid);
                         }
                     } else if (!horizontal) {
                         View first = grid.getLayoutManager().findViewByPosition(0);

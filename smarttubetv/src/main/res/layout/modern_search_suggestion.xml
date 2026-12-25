@@ -10,7 +10,7 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="@dimen/modern_rail_icon_size"
         android:layout_height="@dimen/modern_rail_icon_size"
-        android:layout_gravity="center_vertical"
+        android:layout_gravity="start|center_vertical"
         android:layout_marginStart="@dimen/modern_search_suggestion_icon_start"
         android:duplicateParentState="true"
         android:importantForAccessibility="no"
@@ -21,7 +21,7 @@
         android:id="@+id/modern_suggestion_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
+        android:layout_gravity="start|center_vertical"
         android:layout_marginStart="@dimen/modern_search_suggestion_text_start"
         android:duplicateParentState="true"
         android:ellipsize="end"

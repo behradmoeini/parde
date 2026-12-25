@@ -43,6 +43,13 @@ public final class ModernColorScheme {
     }
 
     /**
+     * Side panels (menus, comments): lighter than the page below them.
+     */
+    public static int panel(Context context) {
+        return color(context, R.attr.modernPrefPanelBackground, R.color.modern_panel_bg);
+    }
+
+    /**
      * Expanded rail, like the headers of the classic interface.
      */
     public static int brand(Context context) {

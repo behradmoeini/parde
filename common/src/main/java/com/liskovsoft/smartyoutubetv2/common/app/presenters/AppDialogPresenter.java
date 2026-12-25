@@ -200,6 +200,14 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         mCategories.add(OptionCategory.stepper(title, stepper));
     }
 
+    /**
+     * Text to read, not a control
+     * @param title null when the dialog's own title says enough
+     */
+    public void appendNotes(CharSequence title, List<String> lines) {
+        mCategories.add(OptionCategory.notes(title, lines));
+    }
+
     public void appendSingleSwitch(OptionItem optionItem) {
         mCategories.add(OptionCategory.singleSwitch(optionItem));
     }

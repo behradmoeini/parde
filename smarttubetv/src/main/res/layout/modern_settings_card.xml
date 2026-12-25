@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A category of the settings: icon, name and what's inside -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/modern_settings_card_height"
+    android:layout_weight="1"
+    android:background="@drawable/modern_settings_card_bg"
+    android:baselineAligned="false"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/modern_settings_card_padding"
+    android:paddingEnd="@dimen/modern_settings_card_padding">
+
+    <FrameLayout
+        android:id="@+id/modern_settings_card_circle"
+        android:layout_width="@dimen/modern_settings_card_circle"
+        android:layout_height="@dimen/modern_settings_card_circle"
+        android:layout_marginEnd="@dimen/modern_settings_card_icon_gap"
+        android:background="@drawable/modern_settings_card_icon_bg"
+        android:duplicateParentState="true">
+
+        <ImageView
+            android:id="@+id/modern_settings_card_icon"
+            android:layout_width="@dimen/modern_settings_card_icon"
+            android:layout_height="@dimen/modern_settings_card_icon"
+            android:layout_gravity="center"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:duplicateParentState="true"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/modern_settings_card_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="@color/modern_pill_text"
+            android:textAlignment="viewStart"
+            android:textSize="@dimen/modern_rail_label_size" />
+
+        <TextView
+            android:id="@+id/modern_settings_card_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:textColor="@color/modern_pref_summary"
+            android:textAlignment="viewStart"
+            android:textSize="@dimen/modern_dialog_page_summary_size" />
+    </LinearLayout>
+</LinearLayout>

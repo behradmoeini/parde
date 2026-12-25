@@ -4,8 +4,11 @@
     <attr name="modernPrefPanelBackground" format="reference|color" />
     <attr name="modernPrefTitleBackground" format="reference|color" />
     <attr name="modernPrefItemTextColor" format="reference|color" />
+    <attr name="modernPrefItemTextSize" format="dimension" />
     <attr name="modernPrefRadioButton" format="reference" />
     <attr name="modernPrefCheckBox" format="reference" />
+    <!-- A single option that is on or off -->
+    <attr name="modernPrefSwitch" format="reference" />
     <attr name="modernPrefChatBubble" format="reference|color" />
     <attr name="modernPrefChatBubbleFocused" format="reference|color" />
     <!-- Rows of the choice lists pass their focus state to the texts and the indicator (modern: true, classic: false) -->

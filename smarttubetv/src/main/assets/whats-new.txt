@@ -2,8 +2,7 @@
 # One to five short lines, plain words, nothing technical; for tiny things: Small bug fixes.
 # Lines starting with # are not shown. Set the date too (it lets the same line be used twice in a row).
 # 2026-12-25
-The player is simpler: fewer buttons, the number of likes, and everything else under More.
-Comments show how many there are, can be sorted by Top or Newest, and long ones open with OK.
-Live chat and video descriptions have a new, cleaner look.
-Picking quality and subtitles is easier, and rarely used settings moved to Advanced.
-Fixed some settings lists opening empty, and the clock covering the video title in Persian.
+Settings have a new look: clear cards, short explanations, and easy on/off switches.
+Menus are cleaner, with an icon next to most choices.
+This list of changes is now plain text you can simply read.
+In Persian, the side menu no longer covers the videos, and left and right work correctly.

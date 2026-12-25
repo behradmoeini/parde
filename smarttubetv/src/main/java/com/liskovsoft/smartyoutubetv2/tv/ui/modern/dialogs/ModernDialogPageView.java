@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.res.ColorStateList;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -26,6 +27,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernDirection;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernNotes;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow;
 
@@ -36,7 +39,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Settings rendered as a page: entries on the start side, the content of the focused entry on the end side.<br/>
+ * Settings rendered as a page: entries on the start side, the choices of the focused entry in a panel on the end side.
+ * A page without choices uses the whole width.<br/>
  * Lists (radio, checkbox, actions) are edited in place on the end side. Nested dialogs are pushed as new pages.
  */
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
@@ -48,9 +52,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final VerticalGridView mEntries;
     private final VerticalGridView mOptions;
     private final TextView mOptionsTitle;
-    private final View mPreview;
-    private final TextView mPreviewTitle;
-    private final TextView mPreviewSummary;
+    private final TextView mNotes;
+    private final View mPanel;
     private final RowAdapter mEntriesAdapter = new RowAdapter();
     private final RowAdapter mOptionsAdapter = new RowAdapter();
     // Radio lists keep their selection here: the items themselves are never unselected (no callbacks)
@@ -99,9 +102,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mEntries = findViewById(R.id.modern_dialog_page_entries);
         mOptions = findViewById(R.id.modern_dialog_page_options);
         mOptionsTitle = findViewById(R.id.modern_dialog_page_options_title);
-        mPreview = findViewById(R.id.modern_dialog_page_preview);
-        mPreviewTitle = findViewById(R.id.modern_dialog_page_preview_title);
-        mPreviewSummary = findViewById(R.id.modern_dialog_page_preview_summary);
+        mNotes = findViewById(R.id.modern_dialog_page_notes);
+        mPanel = findViewById(R.id.modern_dialog_page_panel);
 
         setupGrid(mEntries, mEntriesAdapter);
         setupGrid(mOptions, mOptionsAdapter);
@@ -237,6 +239,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         mTitle.setText(ModernText.sentenceCase(page.title));
+        ViewGroup.LayoutParams params = mEntries.getLayoutParams();
+        params.width = getResources().getDimensionPixelSize(
+                hasChoices(page) ? R.dimen.modern_dialog_page_list_width : R.dimen.modern_dialog_page_wide_width);
+        mEntries.setLayoutParams(params);
         mEntriesAdapter.setRows(createEntries(page));
         mShownCategory = null;
         leaveOptions();
@@ -245,6 +251,20 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mEntries.setSelectedPosition(position);
         mEntries.requestFocus();
         showDetails(position);
+    }
+
+    private static boolean hasChoices(Page page) {
+        if (page.flat) {
+            return false;
+        }
+
+        for (OptionCategory category : page.categories) {
+            if (category.options != null && (hasOptionsList(category) || category.type == OptionCategory.TYPE_NOTES)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private List<Row> createEntries(Page page) {
@@ -268,7 +288,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
             if (category.type == OptionCategory.TYPE_SINGLE_SWITCH && !category.options.isEmpty()) {
                 OptionItem item = category.options.get(0);
-                row.indicator = item.isSelected() ? R.drawable.modern_ic_toggle_on : R.drawable.modern_ic_toggle_off;
+                row.indicator = item.isSelected() ? R.drawable.modern_switch_on : R.drawable.modern_switch_off;
                 row.checked = item.isSelected();
                 row.role = ModernOptionRow.ROLE_SWITCH;
                 row.onClick = () -> {
@@ -331,7 +351,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                     };
                     break;
                 case OptionCategory.TYPE_SINGLE_SWITCH:
-                    row.indicator = item.isSelected() ? R.drawable.modern_ic_toggle_on : R.drawable.modern_ic_toggle_off;
+                    row.indicator = item.isSelected() ? R.drawable.modern_switch_on : R.drawable.modern_switch_off;
                     row.checked = item.isSelected();
                     row.role = ModernOptionRow.ROLE_SWITCH;
                     row.onClick = () -> {
@@ -414,12 +434,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             return;
         }
 
-        if (page.flat) {
-            Row row = mEntriesAdapter.getRow(position);
-            showPreview(null, row != null ? row.summary : null);
-            return;
-        }
-
         Row row = mEntriesAdapter.getRow(position);
         OptionCategory category = row != null ? row.category : null;
 
@@ -429,28 +443,28 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         mShownCategory = category;
 
-        if (category == null) {
-            showPreview(null, null);
-        } else if (hasOptionsList(category)) {
-            mPreview.setVisibility(View.GONE);
-            mOptionsTitle.setVisibility(View.VISIBLE);
-            mOptions.setVisibility(View.VISIBLE);
-            mOptionsTitle.setText(categoryTitle(category));
-            mOptionsAdapter.setRows(createOptionRows(category, this::onCategoryOptionsChanged));
-            mOptions.setSelectedPosition(Math.max(0, firstSelected(category)));
-        } else {
-            showPreview(categoryTitle(category), summary(category));
-        }
-    }
+        boolean isNotes = category != null && category.type == OptionCategory.TYPE_NOTES;
+        mNotes.setVisibility(isNotes ? View.VISIBLE : View.GONE);
+        mOptions.setVisibility(isNotes ? View.GONE : View.VISIBLE);
 
-    private void showPreview(CharSequence title, CharSequence summary) {
-        mOptionsTitle.setVisibility(View.GONE);
-        mOptions.setVisibility(View.GONE);
-        mPreview.setVisibility(title != null || summary != null ? View.VISIBLE : View.GONE);
-        mPreviewTitle.setText(title);
-        mPreviewTitle.setVisibility(title != null ? View.VISIBLE : View.GONE);
-        mPreviewSummary.setText(summary);
-        mPreviewSummary.setVisibility(summary != null ? View.VISIBLE : View.GONE);
+        if (isNotes) { // only to read: the focus stays on the entry
+            mPanel.setVisibility(View.VISIBLE);
+            mOptionsTitle.setText(categoryTitle(category));
+            mNotes.setText(ModernNotes.format(getContext(), category.options));
+            mOptionsAdapter.setRows(new ArrayList<>());
+            return;
+        }
+
+        if (category == null || !hasOptionsList(category)) {
+            // Nothing to choose here: a switch or a button
+            mPanel.setVisibility(View.INVISIBLE);
+            return;
+        }
+
+        mPanel.setVisibility(View.VISIBLE);
+        mOptionsTitle.setText(categoryTitle(category));
+        mOptionsAdapter.setRows(createOptionRows(category, this::onCategoryOptionsChanged));
+        mOptions.setSelectedPosition(Math.max(0, firstSelected(category)));
     }
 
     private void onCategoryOptionsChanged() {
@@ -461,7 +475,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     private void enterOptions() {
-        if (mOptions.getVisibility() != View.VISIBLE || mOptionsAdapter.getItemCount() == 0) {
+        if (mPanel.getVisibility() != View.VISIBLE || mOptionsAdapter.getItemCount() == 0) {
             return;
         }
 
@@ -547,7 +561,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 }
                 return titles.isEmpty() ? getContext().getString(R.string.modern_off) : TextUtils.join(", ", titles);
             case OptionCategory.TYPE_SINGLE_SWITCH:
-                return getContext().getString(category.options.get(0).isSelected() ? R.string.modern_on : R.string.modern_off);
+            case OptionCategory.TYPE_SINGLE_BUTTON:
+                return category.options.get(0).getDescription();
             default:
                 return null;
         }
@@ -599,13 +614,14 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         private final TextView mTitle;
         private final TextView mSummary;
         private final ImageView mIndicator;
+        private final ColorStateList mTint;
 
         RowHolder(View view, RowAdapter adapter) {
             super(view);
             mTitle = view.findViewById(R.id.modern_dialog_page_row_title);
             mSummary = view.findViewById(R.id.modern_dialog_page_row_summary);
             mIndicator = view.findViewById(R.id.modern_dialog_page_row_indicator);
-            ImageViewCompat.setImageTintList(mIndicator, ContextCompat.getColorStateList(view.getContext(), R.color.modern_pill_text));
+            mTint = ContextCompat.getColorStateList(view.getContext(), R.color.modern_pill_text);
 
             view.setOnClickListener(v -> {
                 Row row = adapter.getRow(getAdapterPosition());
@@ -615,8 +631,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             });
 
             if (adapter == mEntriesAdapter) {
-                // Entries show the current value on one line, options show their full description
-                mSummary.setMaxLines(1);
                 view.setOnFocusChangeListener((v, hasFocus) -> {
                     if (hasFocus) {
                         v.setActivated(false);
@@ -624,23 +638,23 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                     }
                 });
                 view.setOnKeyListener((v, keyCode, event) -> {
-                    if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    if (ModernDirection.isEndKey(v, keyCode)) {
                         if (event.getAction() == KeyEvent.ACTION_DOWN) {
                             enterOptions();
                         }
                         return true;
                     }
-                    return keyCode == KeyEvent.KEYCODE_DPAD_LEFT;
+                    return ModernDirection.isStartKey(v, keyCode);
                 });
             } else {
                 view.setOnKeyListener((v, keyCode, event) -> {
-                    if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                    if (ModernDirection.isStartKey(v, keyCode)) {
                         if (event.getAction() == KeyEvent.ACTION_DOWN) {
                             leaveOptions();
                         }
                         return true;
                     }
-                    return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
+                    return ModernDirection.isEndKey(v, keyCode);
                 });
             }
         }
@@ -649,7 +663,16 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             ((ModernOptionRow) itemView).setCheckedState(row.role, Boolean.TRUE.equals(row.checked));
             mTitle.setText(row.title);
             mSummary.setText(row.summary);
+            // The current value takes one line, descriptions are shown in full
+            mSummary.setMaxLines(row.category != null && hasOptionsList(row.category) ? 1 : 3);
             mSummary.setVisibility(TextUtils.isEmpty(row.summary) ? View.GONE : View.VISIBLE);
+            boolean isSwitch = row.role == ModernOptionRow.ROLE_SWITCH;
+            // Switches have their own colors
+            ImageViewCompat.setImageTintList(mIndicator, isSwitch ? null : mTint);
+            ViewGroup.LayoutParams params = mIndicator.getLayoutParams();
+            params.width = mIndicator.getResources().getDimensionPixelSize(
+                    isSwitch ? R.dimen.modern_switch_width : R.dimen.modern_dialog_page_indicator);
+            mIndicator.setLayoutParams(params);
             mIndicator.setImageResource(row.indicator);
             mIndicator.setVisibility(row.indicator != 0 ? View.VISIBLE : View.GONE);
         }

@@ -76,7 +76,7 @@ public class ModernGridView extends FrameLayout implements ModernSection {
         mGridView.setClipChildren(false);
         mGridView.setClipToPadding(false);
         int topMargin = res.getDimensionPixelSize(R.dimen.modern_tile_top_margin);
-        mGridView.setPadding(contentLeft, topMargin, 0, 0);
+        mGridView.setPaddingRelative(contentLeft, topMargin, 0, 0);
         mGridView.setHorizontalSpacing(gap);
         mGridView.setVerticalSpacing(res.getDimensionPixelSize(R.dimen.modern_shelf_spacing));
         mGridView.setWindowAlignment(BaseGridView.WINDOW_ALIGN_NO_EDGE);
@@ -154,7 +154,7 @@ public class ModernGridView extends FrameLayout implements ModernSection {
      * Start of the first column. Call before the first update.
      */
     public void setContentLeft(int contentLeft) {
-        mGridView.setPadding(contentLeft, mGridView.getPaddingTop(), mGridView.getPaddingRight(), mGridView.getPaddingBottom());
+        mGridView.setPaddingRelative(contentLeft, mGridView.getPaddingTop(), mGridView.getPaddingEnd(), mGridView.getPaddingBottom());
     }
 
     /**

@@ -1,10 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs;
 
+import android.graphics.Outline;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 
+import androidx.annotation.RequiresApi;
 
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
@@ -42,9 +47,48 @@ public class ModernDialogActivity extends AppDialogActivity {
 
         // Lists of the panels (added by fragments at any time) fade at the edges instead of cutting rows
         View decor = getWindow().getDecorView();
-        int color = ModernColorScheme.background(this);
+        int color = ModernColorScheme.panel(this);
         int length = getResources().getDimensionPixelSize(R.dimen.modern_panel_fading_edge);
         decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> ModernEdgeFade.attachAll(decor, color, length));
+
+        if (mPage == null) {
+            floatPanel(findViewById(R.id.settings_preference_fragment_container));
+        }
+    }
+
+    /**
+     * The panel is a rounded card over the content instead of a full height column.
+     */
+    private void floatPanel(View panel) {
+        if (panel == null) {
+            return;
+        }
+
+        int margin = getResources().getDimensionPixelSize(R.dimen.modern_panel_margin);
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
+        params.setMargins(margin, margin, margin, margin);
+        panel.setLayoutParams(params);
+
+        if (Build.VERSION.SDK_INT >= 21) {
+            RoundPanel.apply(panel, getResources().getDimension(R.dimen.modern_panel_radius));
+        }
+    }
+
+    /**
+     * Apart because the outline classes don't exist on the oldest devices.
+     */
+    @RequiresApi(21)
+    private static final class RoundPanel {
+        static void apply(View panel, float radius) {
+            panel.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                    outline.setAlpha(0); // only cuts the corners: no shadow around the see-through dialogs
+                }
+            });
+            panel.setClipToOutline(true);
+        }
     }
 
     @Override

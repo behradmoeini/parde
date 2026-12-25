@@ -43,6 +43,8 @@
     <string name="video_buffer_size_high">High</string>
     <string name="video_buffer_size_highest">Highest</string>
     <string name="update_changelog">Changelog</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_close">Got it</string>
     <string name="install_update">Install update</string>
     <string name="section_is_empty">Oops! There is nothing in here</string>
     <string name="dialog_add_to_playlist">Add/Remove from playlist</string>
@@ -891,4 +893,16 @@
     <string name="color_button_action_none">None</string>
     <string name="settings_advanced">Advanced</string>
     <string name="video_quality">Quality</string>
+    <string name="settings_accounts_desc">Sign in, switch accounts</string>
+    <string name="settings_remote_desc">Use your phone as the remote</string>
+    <string name="settings_language_desc">App language and country</string>
+    <string name="settings_general_desc">Background play, menus, buttons</string>
+    <string name="settings_ui_desc">Colors, cards and sections</string>
+    <string name="settings_player_desc">Speed, zoom and controls</string>
+    <string name="settings_subtitles_desc">Language, size and style</string>
+    <string name="settings_search_desc">Suggestions and history</string>
+    <string name="settings_sponsorblock_desc">Skip ads inside videos</string>
+    <string name="settings_dearrow_desc">Better titles and pictures</string>
+    <string name="settings_backup_desc">Save or bring back settings</string>
+    <string name="settings_about_desc">Version and updates</string>
 </resources>
