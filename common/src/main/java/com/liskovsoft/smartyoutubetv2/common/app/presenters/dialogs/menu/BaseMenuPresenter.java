@@ -403,7 +403,9 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
                 if (video.playlistId == null) {
                     MessageHelpers.showMessage(getContext(), R.string.cant_delete_empty_playlist);
                 } else {
-                    AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.remove_playlist_fmt, video.title), () -> {
+                    AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(
+                            YouTubeMediaItemService.instance().isBuiltInPlaylist(video.playlistId) ?
+                                    R.string.remove_built_in_playlist_fmt : R.string.remove_playlist_fmt, video.title), () -> {
                         removePlaylist(video);
                         closeDialog();
                     });

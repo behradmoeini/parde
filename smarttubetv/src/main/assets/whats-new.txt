@@ -3,3 +3,4 @@
 # Lines starting with # are not shown. Set the date too (it lets the same line be used twice in a row).
 # 2026-12-24
 The logo at the top of the app is now YouTube.
+Playlists made by YouTube, like Saved Shorts, can now be removed from your list. Settings brings them back.

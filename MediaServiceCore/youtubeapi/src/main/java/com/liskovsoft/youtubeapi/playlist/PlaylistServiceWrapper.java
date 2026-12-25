@@ -209,6 +209,11 @@ public class PlaylistServiceWrapper extends PlaylistService {
         // First remove cached playlists
         PlaylistGroupServiceImpl.removePlaylistGroup(playlistId);
 
+        if (HiddenPlaylists.isBuiltIn(playlistId)) {
+            HiddenPlaylists.hide(playlistId);
+            return;
+        }
+
         // NOTE: getPlaylistInfo doesn't contain foreign (imported) playlists. Use browse instead.
         MediaGroup myPlaylists = BrowseService2Wrapper.INSTANCE.getMyPlaylists();
         if (myPlaylists != null

@@ -486,6 +486,8 @@
     <string name="save_playlist">Add playlist to Playlists section</string>
     <string name="remove_playlist">Remove playlist from Playlists section permanently</string>
     <string name="remove_playlist_fmt">Remove %s permanently?</string>
+    <string name="remove_built_in_playlist_fmt">Take %s off your playlists? YouTube keeps its videos. Settings, User interface can bring it back.</string>
+    <string name="restore_playlists">Bring back the removed YouTube playlists</string>
     <string name="removed_from_playlists">Removed from Playlists section</string>
     <string name="saved_to_playlists">Added to Playlists section</string>
     <string name="create_playlist">Create playlist</string>

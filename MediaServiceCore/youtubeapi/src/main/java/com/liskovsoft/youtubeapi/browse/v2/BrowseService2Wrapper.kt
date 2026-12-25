@@ -3,6 +3,7 @@ package com.liskovsoft.youtubeapi.browse.v2
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.youtubeapi.channelgroups.ChannelGroupServiceImpl
+import com.liskovsoft.youtubeapi.playlist.HiddenPlaylists
 import com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl
 import com.liskovsoft.youtubeapi.rss.RssService
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup
@@ -67,7 +68,7 @@ internal object BrowseService2Wrapper: BrowseService2() {
     }
 
     override fun getMyPlaylists(): MediaGroup? {
-        return getCachedPlaylists(super.getMyPlaylists())
+        return HiddenPlaylists.filter(getCachedPlaylists(super.getMyPlaylists()))
     }
 
     private fun getCachedPlaylists(myPlaylists: MediaGroup?): MediaGroup? {

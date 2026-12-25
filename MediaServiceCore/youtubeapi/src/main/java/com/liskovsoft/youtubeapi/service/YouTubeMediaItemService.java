@@ -27,6 +27,7 @@ import com.liskovsoft.youtubeapi.feedback.FeedbackService;
 import com.liskovsoft.youtubeapi.next.v2.WatchNextService;
 import com.liskovsoft.youtubeapi.next.v2.WatchNextServiceWrapper;
 import com.liskovsoft.youtubeapi.panel.PanelService;
+import com.liskovsoft.youtubeapi.playlist.HiddenPlaylists;
 import com.liskovsoft.youtubeapi.playlist.PlaylistService;
 import com.liskovsoft.youtubeapi.playlist.PlaylistServiceWrapper;
 import com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl;
@@ -394,6 +395,26 @@ public class YouTubeMediaItemService implements MediaItemService {
         checkSigned();
 
         getPlaylistService().removePlaylist(playlistId);
+    }
+
+    @Override
+    public boolean isBuiltInPlaylist(String playlistId) {
+        return HiddenPlaylists.isBuiltIn(playlistId);
+    }
+
+    @Override
+    public boolean isRemovedBuiltInPlaylist(String playlistId) {
+        return HiddenPlaylists.isHidden(playlistId);
+    }
+
+    @Override
+    public boolean hasRemovedBuiltInPlaylists() {
+        return HiddenPlaylists.hasAny();
+    }
+
+    @Override
+    public void restoreBuiltInPlaylists() {
+        HiddenPlaylists.showAll();
     }
 
     private void createPlaylist(String playlistName, String videoId) {

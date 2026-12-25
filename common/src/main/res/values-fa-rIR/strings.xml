@@ -699,6 +699,8 @@
     <string name="search_exit_shortcut">خروج از جستجو</string>
     <string name="player_unexpected_error">خطای پخش غیرمنتظره</string>
     <string name="remove_playlist_fmt">%s برای همیشه حذف شود؟</string>
+    <string name="remove_built_in_playlist_fmt">%s از فهرست‌های پخش برداشته شود؟ ویدیوهایش در YouTube می‌ماند. از تنظیمات رابط کاربری می‌توانید برش گردانید.</string>
+    <string name="restore_playlists">برگرداندن فهرست‌های پخش برداشته‌شدهٔ YouTube</string>
     <string name="create_playlist_note">توجه: در برنامه یوتیوب دیده نخواهد شد</string>
     <string name="video_flip">وارونه کردن (آینه‌ای)</string>
     <string name="remove_from_search_history">حذف از تاریخچه جستجو</string>

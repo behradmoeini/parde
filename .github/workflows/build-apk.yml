@@ -35,7 +35,7 @@ jobs:
         with: { distribution: temurin, java-version: '17', cache: gradle }
       # The tests of :youtubeapi talk to the live site, so they are run by hand
       - name: Unit tests
-        run: ./gradlew :smarttubetv:testDebugUnitTest :common:testDebugUnitTest :sharedutils:testDebugUnitTest --parallel --continue --console=plain
+        run: ./gradlew :youtubeapi:testDebugUnitTest --tests "*HiddenPlaylistsTest" :smarttubetv:testDebugUnitTest :common:testDebugUnitTest :sharedutils:testDebugUnitTest --parallel --continue --console=plain
 
   build:
     runs-on: ubuntu-latest

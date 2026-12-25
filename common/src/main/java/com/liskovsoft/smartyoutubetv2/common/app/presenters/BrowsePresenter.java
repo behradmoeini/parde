@@ -535,9 +535,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 }
             }
 
-            if (playlists.size() > 2) {
+            // Watch later may be taken out of the list
+            int first = YouTubeMediaItemService.instance().isRemovedBuiltInPlaylist("WL") ? 0 : 1;
+
+            if (playlists.size() > first + 1) {
                 Collator collator = createTitleCollator();
-                Collections.sort(playlists.subList(1, playlists.size()),
+                Collections.sort(playlists.subList(first, playlists.size()),
                         (o1, o2) -> collator.compare(titleOf(o1.get(0).getTitle()), titleOf(o2.get(0).getTitle())));
             }
 

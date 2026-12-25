@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -18,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -64,6 +66,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         appendChannelSortingCategory(settingsPresenter);
         appendPlaylistsSortingCategory(settingsPresenter);
         //appendPlaylistsCategoryStyle(settingsPresenter);
+        appendRestorePlaylists(settingsPresenter);
         appendScaleUI(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendVideoGridScale(settingsPresenter);
@@ -261,6 +264,20 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_style), options);
+    }
+
+    private void appendRestorePlaylists(AppDialogPresenter settingsPresenter) {
+        MediaItemService service = YouTubeMediaItemService.instance();
+
+        if (!service.hasRemovedBuiltInPlaylists()) {
+            return;
+        }
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.restore_playlists), optionItem -> {
+            service.restoreBuiltInPlaylists();
+            BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
+            MessageHelpers.showMessage(getContext(), R.string.msg_done);
+        }));
     }
 
     private void appendScaleUI(AppDialogPresenter settingsPresenter) {

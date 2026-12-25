@@ -50,6 +50,11 @@ public interface MediaItemService {
     void renamePlaylist(String playlistId, String newName);
     void setPlaylistOrder(String playlistId, int playlistOrder);
     void removePlaylist(String playlistId);
+    /** Made by YouTube (e.g. Saved Shorts). Removing it only takes it out of the list. */
+    boolean isBuiltInPlaylist(String playlistId);
+    boolean isRemovedBuiltInPlaylist(String playlistId);
+    boolean hasRemovedBuiltInPlaylists();
+    void restoreBuiltInPlaylists();
     List<SponsorSegment> getSponsorSegments(String videoId);
     List<SponsorSegment> getSponsorSegments(String videoId, Set<String> categories);
 
