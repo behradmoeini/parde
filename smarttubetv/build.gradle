@@ -189,4 +189,7 @@ dependencies {
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
 
     implementation 'androidx.work:work-runtime:' + workVersion
+
+    // QR code of the sign-in page, drawn on the device
+    implementation 'com.google.zxing:core:3.3.3'
 }
