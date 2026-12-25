@@ -19,6 +19,8 @@ public interface CommentsReceiver {
     void onCommentClicked(CommentItem commentItem);
     void onCommentLongClicked(CommentItem commentItem);
     void onFinish(Backup backup);
+    /** The answers to one comment, not the comments of the video */
+    boolean isReplies();
     String getLoadingMessage();
     String getErrorMessage();
 }

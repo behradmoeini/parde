@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One comment. The ids bubble, messageUserAvatar and messageText are the ones chatkit fills -->
+<com.stfalcon.chatkit.commons.widgets.FocusFixRelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/modern_comment_side"
+    android:layout_marginEnd="@dimen/modern_comment_side"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="false"
+    tools:targetApi="26">
+
+    <LinearLayout
+        android:id="@id/bubble"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@id/messageUserAvatar"
+            android:layout_width="@dimen/modern_comment_avatar"
+            android:layout_height="@dimen/modern_comment_avatar"
+            android:layout_marginEnd="@dimen/modern_comment_avatar_gap"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/comment_header"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/modern_comment_text_gap"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/comment_author"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxWidth="@dimen/modern_comment_author_max"
+                    android:singleLine="true"
+                    android:textColor="@color/modern_text_primary"
+                    android:textDirection="ltr"
+                    android:textSize="@dimen/modern_comment_small_text" />
+
+                <TextView
+                    android:id="@+id/comment_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/modern_comment_date_gap"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="@dimen/modern_comment_small_text" />
+            </LinearLayout>
+
+            <!-- maxLines: very tall rows crash the list -->
+            <TextView
+                android:id="@id/messageText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif"
+                android:lineSpacingMultiplier="1.1"
+                android:maxLines="50"
+                android:textDirection="firstStrong" />
+
+            <LinearLayout
+                android:id="@+id/comment_footer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/modern_comment_footer_gap"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/comment_like_icon"
+                    android:layout_width="@dimen/modern_comment_like_icon"
+                    android:layout_height="@dimen/modern_comment_like_icon"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/comment_likes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/modern_comment_date_gap"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="@dimen/modern_comment_small_text" />
+
+                <TextView
+                    android:id="@+id/comment_replies"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/modern_comment_replies_gap"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="@dimen/modern_comment_small_text" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.stfalcon.chatkit.commons.widgets.FocusFixRelativeLayout>

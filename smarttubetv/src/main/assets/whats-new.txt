@@ -2,4 +2,6 @@
 # One to five short lines, plain words, nothing technical; for tiny things: Small bug fixes.
 # Lines starting with # are not shown. Set the date too (it lets the same line be used twice in a row).
 # 2026-12-24
+Comments have a new, clean look: easier to read, with likes and replies under each one.
+Persian names and comments are shown properly.
 The logo at the top of the app is now just the red YouTube icon, without the name.

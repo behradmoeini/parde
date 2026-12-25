@@ -1,15 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat;
 
-import android.content.Context;
 import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.ChatItem;
 import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
-import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.stfalcon.chatkit.commons.models.IMessage;
 
 import java.util.ArrayList;
@@ -25,6 +21,9 @@ public class ChatItemMessage implements IMessage {
     private ChatItemAuthor mAuthor;
     private Date mCreatedAt;
     private CommentItem mCommentItem;
+    // A long comment is shown as several rows: author on the first one, likes and replies on the last one
+    private boolean mIsFirstPart = true;
+    private boolean mIsLastPart = true;
 
     public static ChatItemMessage from(ChatItem chatItem) {
         ChatItemMessage message = new ChatItemMessage();
@@ -38,18 +37,11 @@ public class ChatItemMessage implements IMessage {
         return message;
     }
 
-    public static ChatItemMessage from(Context context, CommentItem commentItem) {
+    public static ChatItemMessage from(CommentItem commentItem) {
         ChatItemMessage message = new ChatItemMessage();
         message.mId = commentItem.getId();
         if (commentItem.getMessage() != null && !commentItem.getMessage().trim().isEmpty()) {
-            CharSequence header = ServiceHelper.combineItems(
-                    " " + Video.TERTIARY_TEXT_DELIM + " ",
-                    commentItem.getAuthorName(),
-                    commentItem.getLikeCount() != null ? String.format("%s %s", commentItem.getLikeCount(), Helpers.THUMB_UP) : null,
-                    commentItem.getPublishedDate(),
-                    commentItem.getReplyCount(),
-                    commentItem.isLiked() ? String.format("(%s)", context.getString(R.string.you_liked)) : null);
-            message.mText = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), commentItem.getMessage());
+            message.mText = commentItem.getMessage().trim();
         }
         message.mAuthor = ChatItemAuthor.from(commentItem);
         message.mCreatedAt = new Date();
@@ -58,7 +50,7 @@ public class ChatItemMessage implements IMessage {
         return message;
     }
 
-    public static List<ChatItemMessage> fromSplit(Context context, CommentItem commentItem) {
+    public static List<ChatItemMessage> fromSplit(CommentItem commentItem) {
         if (shouldSplit(commentItem)) {
             List<String> comments = splitByWidth(commentItem.getMessage(), getRealMaxLen(commentItem.getMessage()));
             List<ChatItemMessage> result = new ArrayList<>();
@@ -66,7 +58,7 @@ public class ChatItemMessage implements IMessage {
                 String prefix = i > 0 ? "..." : "";
                 String postfix = i < (comments.size() - 1) ? "..." : "";
                 String comment = prefix + comments.get(i) + postfix;
-                result.add(from(context, new CommentItem() {
+                ChatItemMessage part = from(new CommentItem() {
                     public String getId() {
                         return String.valueOf(comment.hashCode());
                     }
@@ -107,12 +99,15 @@ public class ChatItemMessage implements IMessage {
                     public boolean isEmpty() {
                         return commentItem.isEmpty();
                     }
-                }));
+                });
+                part.mIsFirstPart = i == 0;
+                part.mIsLastPart = i == comments.size() - 1;
+                result.add(part);
             }
             return result;
         }
 
-        return Collections.singletonList(from(context, commentItem));
+        return Collections.singletonList(from(commentItem));
     }
 
     public static boolean shouldSplit(CommentItem commentItem) {
@@ -231,6 +226,22 @@ public class ChatItemMessage implements IMessage {
     @Override
     public Date getCreatedAt() {
         return mCreatedAt;
+    }
+
+    public boolean isFirstPart() {
+        return mIsFirstPart;
+    }
+
+    public boolean isLastPart() {
+        return mIsLastPart;
+    }
+
+    /** Keeps the place in a long comment when its row is replaced */
+    public void copyPart(ChatItemMessage other) {
+        if (other != null && Helpers.equals(mId, other.mId)) {
+            mIsFirstPart = other.mIsFirstPart;
+            mIsLastPart = other.mIsLastPart;
+        }
     }
 
     public CommentItem getCommentItem() {

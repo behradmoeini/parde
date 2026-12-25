@@ -105,6 +105,11 @@ public class CommentsController extends BasePlayerController {
 
                 CommentsReceiver nestedReceiver = new AbstractCommentsReceiver(getContext()) {
                     @Override
+                    public boolean isReplies() {
+                        return true;
+                    }
+
+                    @Override
                     public void onLoadMore(CommentGroup commentGroup) {
                         loadComments(this, commentGroup.getNextCommentsKey());
                     }

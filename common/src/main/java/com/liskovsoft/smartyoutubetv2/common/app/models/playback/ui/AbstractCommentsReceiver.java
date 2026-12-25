@@ -60,6 +60,11 @@ public abstract class AbstractCommentsReceiver implements CommentsReceiver {
     }
 
     @Override
+    public boolean isReplies() {
+        return false;
+    }
+
+    @Override
     public String getLoadingMessage() {
         if (mContext == null) {
             return null;

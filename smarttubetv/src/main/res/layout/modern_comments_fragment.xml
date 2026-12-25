@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The comments panel: heading and the list -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/modernPrefPanelBackground"
+    android:elevation="@dimen/lb_preference_decor_elevation"
+    android:orientation="vertical"
+    android:transitionGroup="false">
+
+    <FrameLayout
+        android:id="@+id/decor_title_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/modern_comment_heading_side"
+        android:paddingTop="@dimen/modern_comment_heading_top"
+        android:paddingEnd="@dimen/modern_comment_heading_side"
+        android:paddingBottom="@dimen/modern_comment_heading_bottom"
+        android:transitionGroup="false">
+
+        <TextView
+            android:id="@+id/comments_heading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="@dimen/modern_comment_heading_text"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <com.stfalcon.chatkit.messages.MessagesList
+        android:id="@+id/messagesList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/modern_comment_heading_top"
+        app:dateHeaderTextColor="@color/modern_text_secondary"
+        app:incomingAvatarHeight="@dimen/modern_comment_avatar"
+        app:incomingAvatarWidth="@dimen/modern_comment_avatar"
+        app:incomingBubblePaddingBottom="@dimen/modern_comment_padding"
+        app:incomingBubblePaddingLeft="@dimen/modern_comment_padding"
+        app:incomingBubblePaddingRight="@dimen/modern_comment_padding"
+        app:incomingBubblePaddingTop="@dimen/modern_comment_padding"
+        app:incomingDefaultBubbleColor="@android:color/transparent"
+        app:incomingDefaultBubblePressedColor="@color/modern_focus_plate"
+        app:incomingDefaultBubbleSelectedColor="@color/modern_focus_plate"
+        app:incomingTextColor="@color/modern_text_primary"
+        app:incomingTextSize="@dimen/modern_comment_text"
+        app:isMessageFocusable="true"
+        app:showIncomingTime="false"
+        app:textAutoLink="web" />
+</LinearLayout>

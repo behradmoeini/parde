@@ -275,4 +275,22 @@
     <dimen name="modern_state_text_width">560dp</dimen>
     <dimen name="modern_state_title_size">21sp</dimen>
     <dimen name="modern_state_text_size">15sp</dimen>
+
+    <!-- Comments -->
+    <dimen name="modern_comment_heading_text">20sp</dimen>
+    <dimen name="modern_comment_heading_top">20dp</dimen>
+    <dimen name="modern_comment_heading_bottom">10dp</dimen>
+    <dimen name="modern_comment_heading_side">20dp</dimen>
+    <dimen name="modern_comment_side">8dp</dimen>
+    <dimen name="modern_comment_padding">12dp</dimen>
+    <dimen name="modern_comment_avatar">32dp</dimen>
+    <dimen name="modern_comment_avatar_gap">12dp</dimen>
+    <dimen name="modern_comment_author_max">150dp</dimen>
+    <dimen name="modern_comment_text">14.5sp</dimen>
+    <dimen name="modern_comment_small_text">12sp</dimen>
+    <dimen name="modern_comment_date_gap">6dp</dimen>
+    <dimen name="modern_comment_text_gap">3dp</dimen>
+    <dimen name="modern_comment_footer_gap">8dp</dimen>
+    <dimen name="modern_comment_like_icon">15dp</dimen>
+    <dimen name="modern_comment_replies_gap">24dp</dimen>
 </resources>
