@@ -1043,7 +1043,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsNoUiSeekEnabled = Helpers.parseBoolean(split, 66, false);
         mIsSubtitlesVideoLanguageEnabled = Helpers.parseBoolean(split, 67, false);
         mMusicSpeed = Helpers.parseFloat(split, 68, 1.0f);
-        String[] formatsPerChannel = Helpers.parseArray(split, 63);
+        String[] formatsPerChannel = Helpers.parseArray(split, 69);
         mIsFormatPerChannelEnabled = Helpers.parseBoolean(split, 70, false);
 
         if (speeds != null) {
