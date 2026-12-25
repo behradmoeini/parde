@@ -152,7 +152,7 @@ public class VideoStateController extends BasePlayerController {
         resetSleepTimer();
 
         // Remove error msg if needed
-        if (getPlayer() != null && getPlayerData().getSleepTimerHours() > 0) {
+        if (getPlayer() != null && getPlayerData().getSleepTimerHours() != 0) {
             getPlayer().setVideo(getVideo());
         }
 
