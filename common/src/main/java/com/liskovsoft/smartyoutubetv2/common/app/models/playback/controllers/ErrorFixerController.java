@@ -30,6 +30,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private static final int MAX_SABR_ERROR_FIX_ATTEMPTS = 1;
     private static final long SEEK_END_THRESHOLD_MS = 1_000;
     private static final int MAX_BOT_BLOCK_RETRIES = 3;
+    private static final int MAX_FORMAT_RELOAD_NUM = 3;
     private final BufferingDetector mBufferingDetector = new BufferingDetector(this);
     private VideoLoaderController mVideoLoaderController;
     private String mSabrErrorFixVideoId;
@@ -40,6 +41,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private int mStallCount;
     private String mBotBlockedVideoId;
     private int mBotBlockRetryCount;
+    private String mFormatErrorVideoId;
+    private int mFormatErrorNum;
 
     @Override
     public void onInit() {
@@ -188,6 +191,18 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Override
     public void onNewVideo(Video item) {
         mBufferingDetector.start();
+
+        // NOTE: reloadVideo() fires onNewVideo() with the same item, so compare the ids
+        String videoId = item != null ? item.videoId : null;
+        if (!Helpers.equals(videoId, mFormatErrorVideoId)) {
+            mFormatErrorVideoId = videoId;
+            mFormatErrorNum = 0;
+        }
+    }
+
+    @Override
+    public void onVideoLoaded(Video item) {
+        mFormatErrorNum = 0;
     }
 
     @Override
@@ -205,6 +220,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Override
     public void onEngineReleased() {
         mBufferingDetector.reset();
+        mFormatErrorVideoId = null;
+        mFormatErrorNum = 0;
     }
 
     private void runEngineErrorAction(int type, int rendererIndex, Throwable error) {
@@ -452,6 +469,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
+        // Don't reload the same video endlessly. Some videos can't be played at all
+        // (e.g. members only content) and the reload below produces an infinite loading spinner.
+        if (++mFormatErrorNum > MAX_FORMAT_RELOAD_NUM) {
+            Log.e(TAG, "Can't load the video after %s attempts. Giving up...", MAX_FORMAT_RELOAD_NUM);
+            showFormatError();
+            return;
+        }
+
         if (Helpers.containsAny(message, "Unexpected token", "Syntax error", "invalid argument") || // temporal fix
                 Helpers.equalsAny(className, "PoTokenException", "BadWebViewException")) {
             YouTubeServiceManager.instance().switchNextClient();
@@ -515,6 +540,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private void resetBotBlockRetry() {
         mBotBlockedVideoId = null;
         mBotBlockRetryCount = 0;
+    }
+
+    /**
+     * Stop the loading indicator and tell the user why nothing is playing.
+     */
+    private void showFormatError() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        String errorMessage = getContext().getString(R.string.msg_player_error_source);
+
+        getPlayer().showProgressBar(false);
+        getPlayer().setTitle(errorMessage);
+        getPlayer().showOverlay(true);
+        MessageHelpers.showLongMessage(getContext(), errorMessage);
     }
 
     /**
