@@ -1,0 +1,22 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.ap_
+*.dex
+*.class
+.externalNativeBuild
+.cxx
+*.hprof
+hs_err_pid*.log
+# Machine settings
+local.properties
+.idea/
+*.iml
+.DS_Store
+# Signing
+keystore/
+keystore.properties
+*.jks
+*.keystore
