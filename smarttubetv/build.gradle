@@ -126,6 +126,13 @@ android {
 
 }
 
+// The Android build of Conscrypt has no native library for a desktop. Robolectric brings its own build of it.
+configurations.all {
+    if (name.endsWith('UnitTestRuntimeClasspath')) {
+        exclude group: 'org.conscrypt', module: 'conscrypt-android'
+    }
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
 
