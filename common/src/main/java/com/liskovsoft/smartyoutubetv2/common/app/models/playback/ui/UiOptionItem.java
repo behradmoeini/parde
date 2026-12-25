@@ -55,6 +55,17 @@ public class UiOptionItem implements OptionItem {
         return uiOptionItem;
     }
 
+    public static OptionItem from(FormatItem format, CharSequence title, OptionCallback callback) {
+        UiOptionItem uiOptionItem = new UiOptionItem();
+
+        uiOptionItem.mTitle = title;
+        uiOptionItem.mIsSelected = format.isSelected();
+        uiOptionItem.mFormat = format;
+        uiOptionItem.mCallback = callback;
+
+        return uiOptionItem;
+    }
+
     public static OptionItem from(CharSequence title) {
         return from(title, (OptionCallback) null);
     }

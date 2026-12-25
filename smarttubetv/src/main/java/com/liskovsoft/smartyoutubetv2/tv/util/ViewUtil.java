@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.util;
 
+import android.text.TextUtils;
+import android.text.SpannableStringBuilder;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import android.content.Context;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
@@ -284,5 +287,23 @@ public class ViewUtil {
         // 3. Add fixed internal padding to create a "safe zone" for both Latin and Japanese text
         int paddingExtra = (int) (4 * textView.getResources().getDisplayMetrics().density);
         textView.setPadding(textView.getPaddingLeft(), paddingExtra, textView.getPaddingRight(), paddingExtra);
+    }
+
+    /**
+     * Channel, views and date: a line never breaks inside one of them
+     */
+    public static CharSequence keepPiecesTogether(CharSequence text) {
+        String nbsp = String.valueOf(Helpers.NON_BREAKING_SPACE);
+        SpannableStringBuilder info = new SpannableStringBuilder(text);
+
+        for (int i = 0; i < info.length(); i++) {
+            boolean atDelim = TextUtils.regionMatches(info, Math.max(i - 1, 0), Video.TERTIARY_TEXT_DELIM, 0, 1)
+                    || i + 1 < info.length() && TextUtils.regionMatches(info, i + 1, Video.TERTIARY_TEXT_DELIM, 0, 1);
+            if (info.charAt(i) == ' ' && !atDelim) {
+                info.replace(i, i + 1, nbsp);
+            }
+        }
+
+        return info;
     }
 }

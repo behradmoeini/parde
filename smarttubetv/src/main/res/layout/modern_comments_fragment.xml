@@ -10,10 +10,11 @@
     android:orientation="vertical"
     android:transitionGroup="false">
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/decor_title_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:paddingStart="@dimen/modern_comment_heading_side"
         android:paddingTop="@dimen/modern_comment_heading_top"
         android:paddingEnd="@dimen/modern_comment_heading_side"
@@ -27,7 +28,27 @@
             android:textColor="@color/modern_text_primary"
             android:textSize="@dimen/modern_comment_heading_text"
             android:textStyle="bold" />
-    </FrameLayout>
+
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.ChipsLayout
+            android:id="@+id/comments_sort"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/modern_comment_chips_gap"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/comments_top"
+                style="@style/ModernCommentChip"
+                android:text="@string/comments_top" />
+
+            <TextView
+                android:id="@+id/comments_newest"
+                style="@style/ModernCommentChip"
+                android:layout_marginStart="@dimen/modern_comment_date_gap"
+                android:text="@string/comments_newest" />
+        </com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.ChipsLayout>
+    </LinearLayout>
 
     <com.stfalcon.chatkit.messages.MessagesList
         android:id="@+id/messagesList"

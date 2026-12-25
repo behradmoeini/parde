@@ -13,10 +13,12 @@ import com.stfalcon.chatkit.messages.MessageHolders;
  * A comment the way YouTube shows it: small author and date, the text, then likes and replies. No bubble.
  */
 public class CommentViewHolder extends MessageHolders.IncomingTextMessageViewHolder<ChatItemMessage> {
-    private static final String LTR_MARK = "\u200E";
+    private static final int MAX_LINES = 50; // very tall rows crash the list
+    static final String LTR_MARK = "\u200E";
     private final View mHeader;
     private final TextView mAuthor;
     private final TextView mDate;
+    private final View mMore;
     private final View mFooter;
     private final ImageView mLikeIcon;
     private final TextView mLikes;
@@ -27,6 +29,7 @@ public class CommentViewHolder extends MessageHolders.IncomingTextMessageViewHol
         mHeader = itemView.findViewById(R.id.comment_header);
         mAuthor = itemView.findViewById(R.id.comment_author);
         mDate = itemView.findViewById(R.id.comment_date);
+        mMore = itemView.findViewById(R.id.comment_more);
         mFooter = itemView.findViewById(R.id.comment_footer);
         mLikeIcon = itemView.findViewById(R.id.comment_like_icon);
         mLikes = itemView.findViewById(R.id.comment_likes);
@@ -52,6 +55,9 @@ public class CommentViewHolder extends MessageHolders.IncomingTextMessageViewHol
         // The marks keep '@' in front of Persian and Arabic names
         mAuthor.setText(comment.getAuthorName() != null ? LTR_MARK + comment.getAuthorName() + LTR_MARK : null);
         mDate.setText(comment.getPublishedDate());
+
+        text.setMaxLines(message.isCollapsed() ? ChatItemMessage.COLLAPSED_LINES : MAX_LINES);
+        mMore.setVisibility(message.isCollapsed() ? View.VISIBLE : View.GONE);
 
         mFooter.setVisibility(message.isLastPart() ? View.VISIBLE : View.GONE);
         mLikeIcon.setImageResource(comment.isLiked() ? R.drawable.modern_ic_thumb_up_filled : R.drawable.modern_ic_thumb_up);

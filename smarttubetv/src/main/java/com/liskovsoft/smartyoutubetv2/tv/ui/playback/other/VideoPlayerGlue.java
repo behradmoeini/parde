@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback.other;
 import android.content.Context;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
 import androidx.annotation.NonNull;
@@ -353,6 +354,15 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
                         invalidateUi(channelAction);
                     }
                 });
+    }
+
+    public void setLikeCount(String count) {
+        ThumbsUpAction action = (ThumbsUpAction) mActions.get(R.id.action_thumbs_up);
+
+        if (action != null && !TextUtils.equals(action.getCount(), count)) {
+            action.setCount(count);
+            invalidateUi(action);
+        }
     }
 
     public void setNextTitle(CharSequence title) {

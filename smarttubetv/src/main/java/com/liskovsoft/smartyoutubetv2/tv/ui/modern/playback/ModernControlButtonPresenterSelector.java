@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -17,6 +18,7 @@ import androidx.leanback.widget.Presenter;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ThumbsUpAction;
 
 /**
  * Round icon buttons, text pills and channel avatar of the modern player controls.
@@ -109,6 +111,19 @@ public class ModernControlButtonPresenterSelector extends ControlButtonPresenter
             ViewGroup.LayoutParams params = button.getLayoutParams();
             params.height = size;
             params.width = size;
+
+            // Likes: the number next to the icon, in a wider button
+            String count = action instanceof ThumbsUpAction ? ((ThumbsUpAction) action).getCount() : null;
+            TextView countView = root.findViewById(R.id.count);
+            boolean hasCount = !TextUtils.isEmpty(count);
+            countView.setText(count);
+            countView.setVisibility(hasCount ? View.VISIBLE : View.GONE);
+            root.setTag(R.id.modern_action_wide, hasCount);
+            int padding = hasCount ? res.getDimensionPixelSize(R.dimen.modern_player_count_side) : 0;
+            button.setPadding(padding, 0, padding, 0);
+            if (hasCount) {
+                params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            }
             button.setLayoutParams(params);
 
             boolean grouped = group == ModernActionStyle.GROUP_SOCIAL || group == ModernActionStyle.GROUP_OTHER;
@@ -165,6 +180,7 @@ public class ModernControlButtonPresenterSelector extends ControlButtonPresenter
             int color = ContextCompat.getColor(context, focused ? R.color.modern_on_light : R.color.modern_text_primary);
             ImageView icon = root.findViewById(R.id.icon);
 
+            ((TextView) root.findViewById(R.id.count)).setTextColor(color);
             ImageViewCompat.setImageTintList(icon, Boolean.TRUE.equals(icon.getTag()) ? ColorStateList.valueOf(color) : null);
         }
     }

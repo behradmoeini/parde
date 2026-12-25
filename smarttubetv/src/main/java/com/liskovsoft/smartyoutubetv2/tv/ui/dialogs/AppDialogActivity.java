@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo;
 import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
 
 import androidx.fragment.app.Fragment;
 
@@ -23,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StepperPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.ChipsLayout;
 
 public class AppDialogActivity extends MotherActivity {
     private static final String TAG = AppDialogActivity.class.getSimpleName();
@@ -126,6 +128,12 @@ public class AppDialogActivity extends MotherActivity {
 
         // The stepper uses these keys to change its value
         if (KeyHelpers.isLeftRightKey(event.getKeyCode()) && StepperPreference.isStepper(getCurrentFocus())) {
+            return false;
+        }
+
+        // A row of choices, e.g. the order of the comments
+        View focus = getCurrentFocus();
+        if (KeyHelpers.isLeftRightKey(event.getKeyCode()) && focus != null && focus.getParent() instanceof ChipsLayout) {
             return false;
         }
 

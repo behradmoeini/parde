@@ -65,6 +65,26 @@ public abstract class AbstractCommentsReceiver implements CommentsReceiver {
     }
 
     @Override
+    public String getCommentsCount() {
+        return null;
+    }
+
+    @Override
+    public boolean isSortable() {
+        return false;
+    }
+
+    @Override
+    public boolean isNewestFirst() {
+        return false;
+    }
+
+    @Override
+    public void setNewestFirst(boolean newestFirst) {
+
+    }
+
+    @Override
     public String getLoadingMessage() {
         if (mContext == null) {
             return null;

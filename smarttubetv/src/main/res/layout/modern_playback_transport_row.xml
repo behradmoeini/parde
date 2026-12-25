@@ -41,8 +41,7 @@
         android:layout_gravity="top|end"
         android:layout_marginTop="@dimen/modern_player_margin"
         android:layout_marginEnd="@dimen/modern_player_margin"
-        android:focusable="false"
-        android:layoutDirection="ltr">
+        android:focusable="false">
 
         <TextView
             android:id="@+id/quality_info"

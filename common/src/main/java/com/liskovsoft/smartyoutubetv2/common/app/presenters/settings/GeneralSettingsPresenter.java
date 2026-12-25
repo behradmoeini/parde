@@ -81,21 +81,25 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
         appendBootToSection(settingsPresenter);
         appendEnabledSections(settingsPresenter);
-        appendContextMenuItemsCategory(settingsPresenter);
         appendKeywordFilterCategory(settingsPresenter);
         appendHideContent(settingsPresenter);
         appendAppExitCategory(settingsPresenter);
         appendBackgroundPlaybackCategory(settingsPresenter);
         appendScreenDimmingCategory(settingsPresenter);
+        appendHistoryCategory(settingsPresenter);
+        appendMiscCategory(settingsPresenter);
+        AppDialogUtil.appendAdvancedButton(getContext(), settingsPresenter, () -> appendAdvanced(settingsPresenter));
+
+        settingsPresenter.showDialog(getContext().getString(R.string.settings_general), mOnFinish);
+    }
+
+    private void appendAdvanced(AppDialogPresenter settingsPresenter) {
+        appendContextMenuItemsCategory(settingsPresenter);
         appendKeyRemappingCategory(settingsPresenter);
         appendColorButtonsRemapCategory(settingsPresenter);
         appendNetworkCategory(settingsPresenter);
-        appendHistoryCategory(settingsPresenter);
         appendLocalHistorySizeCategory(settingsPresenter);
         appendHistoryExclusionsCategory(settingsPresenter);
-        appendMiscCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_general), mOnFinish);
     }
 
     private void appendEnabledSections(AppDialogPresenter settingsPresenter) {

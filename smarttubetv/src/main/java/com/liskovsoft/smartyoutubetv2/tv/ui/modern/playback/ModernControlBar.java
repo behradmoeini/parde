@@ -181,7 +181,7 @@ public class ModernControlBar extends ControlBar {
             View child = getChildAt(i);
             View button = child.findViewById(R.id.button);
 
-            if (button == null) {
+            if (button == null || Boolean.TRUE.equals(child.getTag(R.id.modern_action_wide))) {
                 continue;
             }
 

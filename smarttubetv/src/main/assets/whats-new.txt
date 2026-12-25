@@ -1,7 +1,9 @@
 # What this update brings, shown to viewers. Rewrite it with every push that changes the app.
 # One to five short lines, plain words, nothing technical; for tiny things: Small bug fixes.
 # Lines starting with # are not shown. Set the date too (it lets the same line be used twice in a row).
-# 2026-12-24
-Comments have a new, clean look: easier to read, with likes and replies under each one.
-Persian names and comments are shown properly.
-The logo at the top of the app is now just the red YouTube icon, without the name.
+# 2026-12-25
+The player is simpler: fewer buttons, the number of likes, and everything else under More.
+Comments show how many there are, can be sorted by Top or Newest, and long ones open with OK.
+Live chat and video descriptions have a new, cleaner look.
+Picking quality and subtitles is easier, and rarely used settings moved to Advanced.
+Fixed some settings lists opening empty, and the clock covering the video title in Persian.

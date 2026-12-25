@@ -89,9 +89,10 @@ public class AppPreferenceManager {
     }
 
     private Preference createLongTextPreference(OptionCategory category) {
-        MultiSelectListPreference pref = new StringListPreference(mContext);
+        StringListPreference pref = new StringListPreference(mContext);
 
         pref.setDialogMessage(category.options.get(0).getTitle());
+        pref.setInfo(category.options.get(0).getDescription());
 
         initMultiSelectListPreference(category, pref);
 
@@ -281,7 +282,8 @@ public class AppPreferenceManager {
 
     private void showValue(Preference pref, CharSequence value) {
         if (mShowValues) {
-            pref.setSummary(value);
+            // ListPreference uses its summary as a format string, so "50%" would break the whole page
+            pref.setSummary(value != null && pref instanceof ListPreference ? value.toString().replace("%", "%%") : value);
         }
     }
 

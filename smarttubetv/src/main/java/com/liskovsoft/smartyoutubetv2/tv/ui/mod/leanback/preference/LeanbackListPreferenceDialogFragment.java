@@ -35,6 +35,7 @@ import androidx.preference.DialogPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.recyclerview.widget.RecyclerView;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.clickable.LinkifyCompat;
@@ -153,8 +154,10 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
     @Override
     public @Nullable View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
-        final View view = inflater.inflate(androidx.leanback.preference.R.layout.leanback_list_preference_fragment, container,
-                false);
+        // Modified. A long text has a layout of its own.
+        final View view = inflater.inflate(TextUtils.isEmpty(mDialogMessage) ?
+                androidx.leanback.preference.R.layout.leanback_list_preference_fragment : R.layout.modern_description_fragment,
+                container, false);
         final VerticalGridView verticalGridView =
                 (VerticalGridView) view.findViewById(android.R.id.list);
 

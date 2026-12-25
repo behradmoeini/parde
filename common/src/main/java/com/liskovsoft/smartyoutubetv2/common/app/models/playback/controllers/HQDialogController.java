@@ -8,9 +8,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoQualityList;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,7 +25,6 @@ public class HQDialogController extends BasePlayerController {
     private static final int AUDIO_FORMATS_ID = 133;
     // NOTE: using map, because same item could be changed time to time
     private final Map<Integer, OptionCategory> mCategories = new LinkedHashMap<>();
-    private final Map<Integer, OptionCategory> mCategoriesInt = new LinkedHashMap<>();
     private final Set<Runnable> mHideListeners = new HashSet<>();
     private AppDialogPresenter mAppDialogPresenter;
 
@@ -47,25 +48,50 @@ public class HQDialogController extends BasePlayerController {
     private void onHighQualityClicked() {
         fitVideoIntoDialog();
 
-        addQualityCategories();
+        addQualityCategory();
         addAudioLanguage();
-        addPresetsCategory();
         addVideoZoomCategory();
+        addSleepTimerCategory();
+        AppDialogUtil.appendAdvancedButton(getContext(), mAppDialogPresenter, this::addAdvancedCategories);
+
+        mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+    }
+
+    private void addAdvancedCategories() {
+        addFormatCategories();
+        addPresetsCategory();
         addNetworkEngine();
         addVideoBufferCategory();
         addAudioDelayCategory();
         addVolumeNormalizationCategories();
         addPitchEffectCategory();
-        addSleepTimerCategory();
-        //addBackgroundPlaybackCategory();
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createSleepTimerCloseAppCategory(getContext()));
 
-        appendOptions(mCategoriesInt);
-        appendOptions(mCategories);
-
-        mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+        for (OptionCategory category : mCategories.values()) {
+            mAppDialogPresenter.appendCategory(category);
+        }
     }
 
-    private void addQualityCategories() {
+    /**
+     * One plain row per picture size. All the formats are in the advanced options.
+     */
+    private void addQualityCategory() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (FormatItem format : VideoQualityList.simplify(getPlayer().getVideoFormats())) {
+            options.add(UiOptionItem.from(format, VideoQualityList.getTitle(format), this::selectFormatOption));
+        }
+
+        if (!options.isEmpty()) {
+            mAppDialogPresenter.appendRadioCategory(getContext().getString(R.string.video_quality), options);
+        }
+    }
+
+    private void addFormatCategories() {
         if (getPlayer() == null) {
             return;
         }
@@ -76,12 +102,12 @@ public class HQDialogController extends BasePlayerController {
         List<FormatItem> audioFormats = getPlayer().getAudioFormats();
         String audioFormatsTitle = getContext().getString(R.string.title_audio_formats);
 
-        addCategoryInt(OptionCategory.from(
+        mAppDialogPresenter.appendCategory(OptionCategory.from(
                 VIDEO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
                 videoFormatsTitle,
                 UiOptionItem.from(videoFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
-        addCategoryInt(OptionCategory.from(
+        mAppDialogPresenter.appendCategory(OptionCategory.from(
                 AUDIO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
                 audioFormatsTitle,
@@ -128,7 +154,7 @@ public class HQDialogController extends BasePlayerController {
         if (getPlayer() == null) {
             return;
         }
-        addCategoryInt(AppDialogUtil.createVideoBufferCategory(getContext(),
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createVideoBufferCategory(getContext(),
                 () -> getPlayer().restartEngine()));
     }
 
@@ -136,12 +162,12 @@ public class HQDialogController extends BasePlayerController {
         if (getPlayer() == null) {
             return;
         }
-        addCategoryInt(AppDialogUtil.createAudioDelayCategory(getContext(),
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createAudioDelayCategory(getContext(),
                 () -> getPlayer().restartEngine()));
     }
 
     private void addPitchEffectCategory() {
-        addCategoryInt(AppDialogUtil.createPitchEffectCategory(getContext()));
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createPitchEffectCategory(getContext()));
     }
 
     private void addVolumeNormalizationCategories() {
@@ -149,10 +175,10 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
 
-        addCategoryInt(AppDialogUtil.createVolumeNormalizationModeCategory(
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createVolumeNormalizationModeCategory(
                 getContext(),
                 () -> getPlayer().restartEngine()));
-        addCategoryInt(AppDialogUtil.createVolumeNormalizationIntensityCategory(
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createVolumeNormalizationIntensityCategory(
                 getContext(),
                 () -> getPlayer().refreshVolumeNormalization()));
 
@@ -162,21 +188,20 @@ public class HQDialogController extends BasePlayerController {
                     getVideo(),
                     () -> getPlayer().refreshVolumeNormalization());
             if (channelCategory != null) {
-                addCategoryInt(channelCategory);
+                mAppDialogPresenter.appendCategory(channelCategory);
             }
         }
     }
 
     private void addSleepTimerCategory() {
-        addCategoryInt(AppDialogUtil.createSleepTimerCategory(getContext()));
-        addCategoryInt(AppDialogUtil.createSleepTimerCloseAppCategory(getContext()));
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createSleepTimerCategory(getContext()));
     }
 
     private void addAudioLanguage() {
         if (getPlayer() == null) {
             return;
         }
-        addCategoryInt(AppDialogUtil.createAudioLanguageCategory(getContext(),
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createAudioLanguageCategory(getContext(),
                 () -> getPlayer().restartEngine()));
     }
 
@@ -184,7 +209,7 @@ public class HQDialogController extends BasePlayerController {
         if (getPlayer() == null) {
             return;
         }
-        addCategoryInt(AppDialogUtil.createNetworkEngineCategory(getContext(),
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createNetworkEngineCategory(getContext(),
                 () -> getPlayer().restartEngine()));
     }
 
@@ -197,7 +222,6 @@ public class HQDialogController extends BasePlayerController {
 
         mHideListeners.clear();
         mCategories.clear();
-        mCategoriesInt.clear();
     }
 
     //private void updateBackgroundPlayback() {
@@ -212,7 +236,7 @@ public class HQDialogController extends BasePlayerController {
     //    OptionCategory category =
     //            AppDialogUtil.createBackgroundPlaybackCategory(getContext(), getPlayerData(), GeneralData.instance(getContext()), this::updateBackgroundPlayback);
     //
-    //    addCategoryInt(category);
+    //    mAppDialogPresenter.appendCategory(category);
     //}
 
     private void addPresetsCategory() {
@@ -223,7 +247,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
 
-        addCategoryInt(AppDialogUtil.createVideoPresetsCategory(
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createVideoPresetsCategory(
                 getContext(), () -> {
                     if (getPlayer() == null) {
                         return;
@@ -243,7 +267,7 @@ public class HQDialogController extends BasePlayerController {
     }
 
     private void addPresetsPerChannelCategory() {
-        addCategoryInt(AppDialogUtil.createVideoPresetsPerChannelCategory(
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createVideoPresetsPerChannelCategory(
                 getContext(), getPlayer().getVideo().channelId, () -> {
                     if (getPlayer() == null || getPlayer().getVideo() == null) {
                         return;
@@ -272,7 +296,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
 
-        addCategoryInt(AppDialogUtil.createVideoZoomCategory(
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createVideoZoomCategory(
                 getContext(), () -> {
                     getPlayer().setResizeMode(getPlayerData().getResizeMode());
                     getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
@@ -280,14 +304,6 @@ public class HQDialogController extends BasePlayerController {
                     // Make result easily be spotted by the user
                     getPlayer().showOverlay(false);
                 }));
-    }
-
-    private void removeCategoryInt(int id) {
-        mCategoriesInt.remove(id);
-    }
-
-    private void addCategoryInt(OptionCategory category) {
-        mCategoriesInt.put(category.id, category);
     }
 
     public void removeCategory(int id) {
@@ -304,11 +320,5 @@ public class HQDialogController extends BasePlayerController {
 
     public void removeOnDialogHide(Runnable listener) {
         mHideListeners.remove(listener);
-    }
-
-    private void appendOptions(Map<Integer, OptionCategory> categories) {
-        for (OptionCategory category : categories.values()) {
-            mAppDialogPresenter.appendCategory(category);
-        }
     }
 }

@@ -12,6 +12,7 @@
     <color name="modern_white_10">#1AFFFFFF</color>
     <color name="modern_white_20">#33FFFFFF</color>
     <color name="modern_white_30">#4DFFFFFF</color>
+    <color name="modern_live_chat_bg">#CC0F0F0F</color>
     <color name="modern_focus_plate">#29FFFFFF</color>
     <color name="modern_rail_selected_pill">#F1F1F1</color>
     <color name="modern_duration_bg">#99000000</color>

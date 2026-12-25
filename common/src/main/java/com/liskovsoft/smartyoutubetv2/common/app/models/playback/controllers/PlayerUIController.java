@@ -221,51 +221,71 @@ public class PlayerUIController extends BasePlayerController {
 
         AppDialogPresenter settingsPresenter = getAppDialogPresenter();
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> {
-            List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
-            List<FormatItem> subtitleOrigFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || !SubtitleTrack.isAuto(value.getLanguage()));
-            reorderSubtitles(subtitleOrigFormats);
-            settingsPresenter.appendRadioCategory(subtitlesOrigCategoryTitle,
-                    UiOptionItem.from(subtitleOrigFormats,
-                            option -> {
-                                FormatItem format = UiOptionItem.toFormat(option);
-                                enableSubtitleForChannel(format);
-                                getPlayer().setFormat(format);
-                                getPlayerData().setFormat(format);
-                            },
-                            getContext().getString(R.string.subtitles_disabled)));
-            settingsPresenter.showDialog();
-        }));
+        // Don't offer an empty list
+        boolean hasOrig = false;
+        boolean hasAuto = false;
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> {
-            List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
-            List<FormatItem> subtitleAutoFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()));
-            reorderSubtitles(subtitleAutoFormats);
-            settingsPresenter.appendRadioCategory(subtitlesAutoCategoryTitle,
-                    UiOptionItem.from(subtitleAutoFormats,
-                            option -> {
-                                FormatItem format = UiOptionItem.toFormat(option);
-                                enableSubtitleForChannel(format);
-                                getPlayer().setFormat(format);
-                                getPlayerData().setFormat(format);
-                            },
-                            getContext().getString(R.string.subtitles_disabled)));
-            settingsPresenter.showDialog();
-        }));
+        if (getPlayer().getSubtitleFormats() != null) {
+            for (FormatItem format : getPlayer().getSubtitleFormats()) {
+                if (!format.isDefault()) {
+                    boolean isAuto = SubtitleTrack.isAuto(format.getLanguage());
+                    hasAuto |= isAuto;
+                    hasOrig |= !isAuto;
+                }
+            }
+        }
 
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleVideoLanguageOption(getContext(), this::applySubtitleLanguage));
+        if (hasOrig) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> {
+                List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
+                List<FormatItem> subtitleOrigFormats = Helpers.filter(subtitleFormats,
+                        value -> value.isDefault() || !SubtitleTrack.isAuto(value.getLanguage()));
+                reorderSubtitles(subtitleOrigFormats);
+                settingsPresenter.appendRadioCategory(subtitlesOrigCategoryTitle,
+                        UiOptionItem.from(subtitleOrigFormats,
+                                option -> {
+                                    FormatItem format = UiOptionItem.toFormat(option);
+                                    enableSubtitleForChannel(format);
+                                    getPlayer().setFormat(format);
+                                    getPlayerData().setFormat(format);
+                                },
+                                getContext().getString(R.string.subtitles_disabled)));
+                settingsPresenter.showDialog();
+            }));
+        }
 
-        OptionCategory stylesCategory = AppDialogUtil.createSubtitleStylesCategory(getContext());
-        settingsPresenter.appendRadioCategory(stylesCategory.title, stylesCategory.options);
+        if (hasAuto) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> {
+                List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
+                List<FormatItem> subtitleAutoFormats = Helpers.filter(subtitleFormats,
+                        value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()));
+                reorderSubtitles(subtitleAutoFormats);
+                settingsPresenter.appendRadioCategory(subtitlesAutoCategoryTitle,
+                        UiOptionItem.from(subtitleAutoFormats,
+                                option -> {
+                                    FormatItem format = UiOptionItem.toFormat(option);
+                                    enableSubtitleForChannel(format);
+                                    getPlayer().setFormat(format);
+                                    getPlayerData().setFormat(format);
+                                },
+                                getContext().getString(R.string.subtitles_disabled)));
+                settingsPresenter.showDialog();
+            }));
+        }
 
         OptionCategory sizeCategory = AppDialogUtil.createSubtitleSizeCategory(getContext());
         settingsPresenter.appendRadioCategory(sizeCategory.title, sizeCategory.options);
 
-        OptionCategory positionCategory = AppDialogUtil.createSubtitlePositionCategory(getContext());
-        settingsPresenter.appendRadioCategory(positionCategory.title, positionCategory.options);
+        OptionCategory stylesCategory = AppDialogUtil.createSubtitleStylesCategory(getContext());
+        settingsPresenter.appendRadioCategory(stylesCategory.title, stylesCategory.options);
+
+        AppDialogUtil.appendAdvancedButton(getContext(), settingsPresenter, () -> {
+            settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
+            settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleVideoLanguageOption(getContext(), this::applySubtitleLanguage));
+
+            OptionCategory positionCategory = AppDialogUtil.createSubtitlePositionCategory(getContext());
+            settingsPresenter.appendRadioCategory(positionCategory.title, positionCategory.options);
+        });
 
         settingsPresenter.showDialog(subtitlesOrigCategoryTitle, mSetSubtitleButtonState);
     }
@@ -541,6 +561,14 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.showDialog();
     }
 
+    /**
+     * Any panel opened over the player shrinks the video, the "More" list of the player too
+     */
+    @Override
+    public void fitVideoIntoDialog() {
+        super.fitVideoIntoDialog();
+    }
+
     private void onVideoInfoClicked() {
         fitVideoIntoDialog();
 
@@ -564,9 +592,10 @@ public class PlayerUIController extends BasePlayerController {
 
         AppDialogPresenter dialogPresenter = getAppDialogPresenter();
 
-        String title = String.format("%s - %s", video.getTitleFull(), video.getAuthor());
+        CharSequence title = video.getTitleFull();
 
-        dialogPresenter.appendLongTextCategory(title, UiOptionItem.from(description));
+        // Channel, views and date under the title
+        dialogPresenter.appendLongTextCategory(title, UiOptionItem.from(description, video.getSecondTitleFull(), null));
 
         dialogPresenter.showDialog(title);
     }

@@ -1,11 +1,17 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other;
 
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.liskovsoft.mediaserviceinterfaces.data.CommentGroup;
@@ -34,6 +40,8 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
     private CommentGroup mCurrentGroup;
     private List<ChatItemMessage> mBackupMessages;
     private ChatItemMessage mFocusedMessage;
+    private MessagesListAdapter<ChatItemMessage> mAdapter;
+    private boolean mKeepFocus;
 
     private static class CommentsBackup implements Backup {
         public CommentsBackup(List<ChatItemMessage> backupMessages, ChatItemMessage focusedMessage, CommentGroup currentGroup) {
@@ -69,68 +77,41 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
             return view;
         }
 
-        ((TextView) view.findViewById(R.id.comments_heading)).setText(
-                mCommentsReceiver.isReplies() ? R.string.comment_replies_title : R.string.comments_title);
-
         MessagesList messagesList = (MessagesList) view.findViewById(R.id.messagesList);
-        MessageHolders holders = new MessageHolders()
-                .setIncomingTextConfig(CommentViewHolder.class, R.layout.modern_comment_item);
-        MessagesListAdapter<ChatItemMessage> adapter = new MessagesListAdapter<>(SENDER_ID, holders, (imageView, url, payload) ->
-                Glide.with(view.getContext())
-                    .load(CommentViewHolder.sharpAvatar(url))
-                    .apply(ViewUtil.glideOptions())
-                    .circleCrop() // resize image
-                    .into(imageView));
-        adapter.setLoadMoreListener((page, totalItemsCount) -> mCommentsReceiver.onLoadMore(mCurrentGroup));
-        adapter.setOnMessageViewClickListener((v, message) -> mCommentsReceiver.onCommentClicked(message.getCommentItem()));
-        adapter.setOnMessageViewLongClickListener((v, message) -> mCommentsReceiver.onCommentLongClicked(message.getCommentItem()));
-        adapter.setOnMessageViewFocusListener((view1, message) -> mFocusedMessage = message);
-        messagesList.setAdapter(adapter);
+        initHeading(view, messagesList);
+        initList(messagesList);
         messagesList.requestFocus(); // hold focus even when there's no messages
-        adapter.enableStackFromEnd(true);
-        adapter.setLoadingMessage(mCommentsReceiver.getLoadingMessage());
-
         mCommentsReceiver.setCallback(new Callback() {
             @Override
             public void onCommentGroup(CommentGroup commentGroup) {
                 if (commentGroup == null || commentGroup.getComments() == null) {
-                    adapter.setLoadingMessage(mCommentsReceiver.getErrorMessage());
+                    mAdapter.setLoadingMessage(mCommentsReceiver.getErrorMessage());
                     return;
                 }
 
                 ChatItemMessage firstMessage = null;
 
                 for (CommentItem commentItem : commentGroup.getComments()) {
-                    if (ChatItemMessage.shouldSplit(commentItem)) {
-                        List<ChatItemMessage> split = ChatItemMessage.fromSplit(commentItem);
-                        if (firstMessage == null) {
-                            firstMessage = split.get(0);
-                        }
-                        for (ChatItemMessage splitItem : split) {
-                            appendMessage(adapter, splitItem);
-                        }
-                    } else {
-                        ChatItemMessage message = ChatItemMessage.from(commentItem);
-                        if (firstMessage == null && IMessage.checkMessage(message)) {
-                            firstMessage = message;
-                        }
-                        appendMessage(adapter, message);
+                    ChatItemMessage message = ChatItemMessage.from(commentItem);
+                    if (firstMessage == null && IMessage.checkMessage(message)) {
+                        firstMessage = message;
                     }
+                    appendMessage(message);
                 }
-                if (adapter.getMessagesCount() == 0) { // No comments under the video
-                    adapter.setLoadingMessage(mCommentsReceiver.getErrorMessage());
+                if (mAdapter.getMessagesCount() == 0) { // No comments under the video
+                    mAdapter.setLoadingMessage(mCommentsReceiver.getErrorMessage());
                 }
                 if (mCurrentGroup == null || mCurrentGroup.getNextCommentsKey() == null) {
-                    adapter.scrollToTop();
+                    mAdapter.scrollToTop();
                 }
-                if (mCurrentGroup == null) { // Just opened
-                    focusMessage(messagesList, adapter, firstMessage);
+                if (mCurrentGroup == null && !mKeepFocus) { // Just opened
+                    focusMessage(messagesList, firstMessage);
                 }
                 mCurrentGroup = commentGroup;
 
                 // Fix small replies list that can be continued (Show more replies link).
                 // On the such list 'onLoadMore' isn't called.
-                if (adapter.getItemCount() <= 10 && mCurrentGroup.getNextCommentsKey() != null) {
+                if (mAdapter.getItemCount() <= 10 && mCurrentGroup.getNextCommentsKey() != null) {
                     mCommentsReceiver.onLoadMore(mCurrentGroup);
                 }
             }
@@ -140,30 +121,32 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
                 mBackupMessages = ((CommentsBackup) backup).backupMessages;
                 mFocusedMessage = ((CommentsBackup) backup).focusedMessage;
                 mCurrentGroup = ((CommentsBackup) backup).currentGroup;
-                adapter.addToEnd(mBackupMessages, false);
-                adapter.setFocusedMessage(mFocusedMessage);
-                if (adapter.getMessagesCount() == 0) { // No comments under the video
-                    adapter.setLoadingMessage(mCommentsReceiver.getErrorMessage());
+                mAdapter.addToEnd(mBackupMessages, false);
+                mAdapter.setFocusedMessage(mFocusedMessage);
+                if (mAdapter.getMessagesCount() == 0) { // No comments under the video
+                    mAdapter.setLoadingMessage(mCommentsReceiver.getErrorMessage());
                 }
-                adapter.scrollToPosition(adapter.getMessagePosition(mFocusedMessage));
-                focusMessage(messagesList, adapter, mFocusedMessage);
+                mAdapter.scrollToPosition(mAdapter.getMessagePosition(mFocusedMessage));
+                focusMessage(messagesList, mFocusedMessage);
             }
 
             @Override
             public void onSync(CommentItem commentItem) {
                 ChatItemMessage message = ChatItemMessage.from(commentItem);
                 message.copyPart(mFocusedMessage);
-                syncMessage(adapter, message);
+                syncMessage(message);
             }
         });
+
+        mKeepFocus = false;
 
         if (mBackupMessages == null) {
             mCommentsReceiver.onStart();
         } else {
-            adapter.addToEnd(mBackupMessages, false);
-            adapter.setFocusedMessage(mFocusedMessage);
-            adapter.scrollToPosition(adapter.getMessagePosition(mFocusedMessage));
-            focusMessage(messagesList, adapter, mFocusedMessage);
+            mAdapter.addToEnd(mBackupMessages, false);
+            mAdapter.setFocusedMessage(mFocusedMessage);
+            mAdapter.scrollToPosition(mAdapter.getMessagePosition(mFocusedMessage));
+            focusMessage(messagesList, mFocusedMessage);
         }
 
         if (mIsTransparent) {
@@ -180,18 +163,103 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
         return view;
     }
 
+    private void initHeading(View view, MessagesList messagesList) {
+        TextView heading = view.findViewById(R.id.comments_heading);
+        SpannableStringBuilder title = new SpannableStringBuilder(
+                getString(mCommentsReceiver.isReplies() ? R.string.comment_replies_title : R.string.comments_title));
+
+        if (!TextUtils.isEmpty(mCommentsReceiver.getCommentsCount())) {
+            int start = title.length();
+            title.append("  ").append(mCommentsReceiver.getCommentsCount());
+            title.setSpan(new ForegroundColorSpan(ContextCompat.getColor(view.getContext(), R.color.modern_text_secondary)),
+                    start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            title.setSpan(new RelativeSizeSpan(0.75f), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+
+        heading.setText(title);
+
+        if (!mCommentsReceiver.isSortable()) {
+            return;
+        }
+
+        View top = view.findViewById(R.id.comments_top);
+        View newest = view.findViewById(R.id.comments_newest);
+        view.findViewById(R.id.comments_sort).setVisibility(View.VISIBLE);
+        top.setSelected(!mCommentsReceiver.isNewestFirst());
+        newest.setSelected(mCommentsReceiver.isNewestFirst());
+
+        View.OnClickListener listener = v -> {
+            boolean newestFirst = v == newest;
+
+            if (newestFirst == mCommentsReceiver.isNewestFirst()) {
+                return;
+            }
+
+            top.setSelected(!newestFirst);
+            newest.setSelected(newestFirst);
+            mKeepFocus = true; // stay on the button
+            mCurrentGroup = null;
+            mFocusedMessage = null;
+            initList(messagesList);
+            mCommentsReceiver.setNewestFirst(newestFirst);
+        };
+
+        top.setOnClickListener(listener);
+        newest.setOnClickListener(listener);
+    }
+
+    /**
+     * New adapter for each order of the comments: the old one remembers how far it was scrolled.
+     */
+    private void initList(MessagesList messagesList) {
+        MessageHolders holders = new MessageHolders()
+                .setIncomingTextConfig(CommentViewHolder.class, R.layout.modern_comment_item);
+        mAdapter = new MessagesListAdapter<>(SENDER_ID, holders, (imageView, url, payload) ->
+                Glide.with(messagesList.getContext())
+                    .load(CommentViewHolder.sharpAvatar(url))
+                    .apply(ViewUtil.glideOptions())
+                    .circleCrop() // resize image
+                    .into(imageView));
+        mAdapter.setLoadMoreListener((page, totalItemsCount) -> {
+            if (mCurrentGroup != null) {
+                mCommentsReceiver.onLoadMore(mCurrentGroup);
+            }
+        });
+        mAdapter.setOnMessageViewClickListener((v, message) -> {
+            if (message.isCollapsed()) {
+                expandMessage(messagesList, message);
+            } else {
+                mCommentsReceiver.onCommentClicked(message.getCommentItem());
+            }
+        });
+        mAdapter.setOnMessageViewLongClickListener((v, message) -> mCommentsReceiver.onCommentLongClicked(message.getCommentItem()));
+        mAdapter.setOnMessageViewFocusListener((view1, message) -> mFocusedMessage = message);
+        messagesList.clearOnScrollListeners();
+        messagesList.setAdapter(mAdapter);
+        mAdapter.enableStackFromEnd(true);
+        mAdapter.setLoadingMessage(mCommentsReceiver.getLoadingMessage());
+    }
+
+    private void expandMessage(MessagesList messagesList, ChatItemMessage message) {
+        List<ChatItemMessage> parts = message.expand();
+        mFocusedMessage = parts.get(0);
+        mAdapter.setFocusedMessage(mFocusedMessage);
+        mAdapter.replace(message, parts);
+        focusMessage(messagesList, mFocusedMessage);
+    }
+
     /**
      * The adapter focuses a row while binding it, but the row may be replaced before it's shown.
      * Then the list itself or another row holds the focus and the first press jumps to the middle.
      */
-    private void focusMessage(MessagesList messagesList, MessagesListAdapter<ChatItemMessage> adapter, ChatItemMessage message) {
+    private void focusMessage(MessagesList messagesList, ChatItemMessage message) {
         if (message == null) {
             return;
         }
 
         // The nested post runs after the layout of the new rows
         messagesList.postOnAnimation(() -> messagesList.post(() -> {
-            RecyclerView.ViewHolder holder = messagesList.findViewHolderForAdapterPosition(adapter.getMessagePosition(message));
+            RecyclerView.ViewHolder holder = messagesList.findViewHolderForAdapterPosition(mAdapter.getMessagePosition(message));
 
             if (holder != null) {
                 holder.itemView.requestFocus();
@@ -199,21 +267,23 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
         }));
     }
 
-    private void appendMessage(MessagesListAdapter<ChatItemMessage> adapter, ChatItemMessage message) {
-        adapter.addToStart(message, false);
+    private void appendMessage(ChatItemMessage message) {
+        mAdapter.addToStart(message, false);
 
         if (mFocusedMessage == null && IMessage.checkMessage(message)) {
             mFocusedMessage = message;
-            adapter.setFocusedMessage(message);
+            if (!mKeepFocus) {
+                mAdapter.setFocusedMessage(message);
+            }
         }
     }
 
-    private void syncMessage(MessagesListAdapter<ChatItemMessage> adapter, ChatItemMessage message) {
-        adapter.update(message);
+    private void syncMessage(ChatItemMessage message) {
+        mAdapter.update(message);
 
         if ((mFocusedMessage == null || Helpers.equals(mFocusedMessage.getId(), message.getId())) && IMessage.checkMessage(message)) {
             mFocusedMessage = message;
-            adapter.setFocusedMessage(message);
+            mAdapter.setFocusedMessage(message);
         }
     }
 
@@ -236,10 +306,6 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
     }
 
     private void backupMessages() {
-        MessagesList messagesList = getView().findViewById(R.id.messagesList);
-
-        MessagesListAdapter<ChatItemMessage> adapter = (MessagesListAdapter<ChatItemMessage>) messagesList.getAdapter();
-
-        mBackupMessages = adapter != null ? adapter.getMessages() : null;
+        mBackupMessages = mAdapter != null ? mAdapter.getMessages() : null;
     }
 }

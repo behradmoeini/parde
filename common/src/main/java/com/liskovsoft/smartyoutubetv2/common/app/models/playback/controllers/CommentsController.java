@@ -25,6 +25,9 @@ public class CommentsController extends BasePlayerController {
     private Disposable mCommentsAction;
     private String mLiveChatKey;
     private String mCommentsKey;
+    private String mNewCommentsKey;
+    private String mCommentsCount;
+    private boolean mIsNewestFirst;
     private String mTitle;
     private Pair<String, Backup> mBackup;
     private boolean mIsMetadataLoaded;
@@ -45,6 +48,9 @@ public class CommentsController extends BasePlayerController {
             mIsMetadataLoaded = false;
             mLiveChatKey = null;
             mCommentsKey = null;
+            mNewCommentsKey = null;
+            mCommentsCount = null;
+            mIsNewestFirst = false;
             mTitle = null;
         }
     }
@@ -54,6 +60,8 @@ public class CommentsController extends BasePlayerController {
         mIsMetadataLoaded = true;
         mLiveChatKey = metadata != null && metadata.getLiveChatKey() != null ? metadata.getLiveChatKey() : null;
         mCommentsKey = metadata != null && metadata.getCommentsKey() != null ? metadata.getCommentsKey() : null;
+        mNewCommentsKey = metadata != null ? metadata.getNewCommentsKey() : null;
+        mCommentsCount = metadata != null ? metadata.getCommentsCount() : null;
         mTitle = metadata != null ? metadata.getTitle() : null;
         if (mBackup != null && !Helpers.equals(mBackup.first, mCommentsKey)) {
             mBackup = null;
@@ -94,7 +102,29 @@ public class CommentsController extends BasePlayerController {
                     return;
                 }
 
-                loadComments(this, mCommentsKey);
+                loadComments(this, mIsNewestFirst && mNewCommentsKey != null ? mNewCommentsKey : mCommentsKey);
+            }
+
+            @Override
+            public String getCommentsCount() {
+                return mCommentsCount;
+            }
+
+            @Override
+            public boolean isSortable() {
+                return mNewCommentsKey != null;
+            }
+
+            @Override
+            public boolean isNewestFirst() {
+                return mIsNewestFirst;
+            }
+
+            @Override
+            public void setNewestFirst(boolean newestFirst) {
+                mIsNewestFirst = newestFirst;
+                mBackup = null; // it's in the other order
+                onStart();
             }
 
             @Override

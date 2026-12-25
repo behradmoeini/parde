@@ -59,31 +59,40 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
         appendPlaybackModeCategory(settingsPresenter);
         appendVideoPresetsCategory(settingsPresenter);
-        appendPlayerButtonsCategory(settingsPresenter);
-        //appendNetworkEngineCategory(settingsPresenter);
-        appendVideoBufferCategory(settingsPresenter);
-        appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
+        appendVideoZoomCategory(settingsPresenter);
         appendAudioLanguageCategory(settingsPresenter);
+        appendPlayerButtonsCategory(settingsPresenter);
+        appendUIAutoHideCategory(settingsPresenter);
+        AppDialogUtil.appendSeekIntervalDialogItems(getContext(), settingsPresenter, mPlayerData, false);
+        appendSleepTimerCategory(settingsPresenter);
+        AppDialogUtil.appendAdvancedButton(getContext(), settingsPresenter, () -> appendAdvanced(settingsPresenter));
+
+        settingsPresenter.showDialog(getContext().getString(R.string.settings_player), mOnFinish);
+    }
+
+    private void appendAdvanced(AppDialogPresenter settingsPresenter) {
+        appendAutoFrameRate(settingsPresenter);
+        appendVideoBufferCategory(settingsPresenter);
         appendAudioDelayCategory(settingsPresenter);
         appendMasterVolumeCategory(settingsPresenter);
         appendVolumeNormalizationCategories(settingsPresenter);
         appendOKButtonCategory(settingsPresenter);
-        appendUIAutoHideCategory(settingsPresenter);
         appendSeekTypeCategory(settingsPresenter);
         appendSeekingPreviewCategory(settingsPresenter);
         appendSeekingPreviewSizeCategory(settingsPresenter);
-        AppDialogUtil.appendSeekIntervalDialogItems(getContext(), settingsPresenter, mPlayerData, false);
-        //appendRememberSpeedCategory(settingsPresenter);
-        //appendScreenOffTimeoutCategory(settingsPresenter);
         appendEndingTimeCategory(settingsPresenter);
         appendPixelRatioCategory(settingsPresenter);
-        //appendPlayerExitCategory(settingsPresenter);
-        appendSleepTimerCategory(settingsPresenter);
+        settingsPresenter.appendCategory(AppDialogUtil.createSleepTimerCloseAppCategory(getContext()));
         appendMiscCategory(settingsPresenter);
         appendDeveloperCategory(settingsPresenter);
+    }
 
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_player), mOnFinish);
+    private void appendAutoFrameRate(AppDialogPresenter settingsPresenter) {
+        // Don't add afr support check here.
+        // Users want even fake afr settings.
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.auto_frame_rate),
+                optionItem -> AutoFrameRateSettingsPresenter.instance(getContext()).show()));
     }
 
     private void appendOKButtonCategory(AppDialogPresenter settingsPresenter) {
@@ -368,7 +377,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private void appendSleepTimerCategory(AppDialogPresenter settingsPresenter) {
         OptionCategory category = AppDialogUtil.createSleepTimerCategory(getContext());
         settingsPresenter.appendCategory(category);
-        settingsPresenter.appendCategory(AppDialogUtil.createSleepTimerCloseAppCategory(getContext()));
     }
 
     private void appendMiscCategory(AppDialogPresenter settingsPresenter) {

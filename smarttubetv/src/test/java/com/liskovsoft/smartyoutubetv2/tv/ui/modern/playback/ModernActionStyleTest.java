@@ -45,4 +45,16 @@ public class ModernActionStyleTest {
         int subscription = ModernActionStyle.startOrder(R.id.action_subscribe);
         org.junit.Assert.assertTrue(avatar < description && description < subscription);
     }
+
+    @Test
+    public void rarelyUsedButtonsAreInMore() {
+        for (int id : new int[] {R.id.action_channel, R.id.action_info, R.id.action_subscribe, R.id.action_thumbs_up, R.id.action_thumbs_down,
+                R.id.action_chat, R.id.action_playlist_add, R.id.lb_control_high_quality, R.id.lb_control_closed_captioning, R.id.action_video_speed}) {
+            org.junit.Assert.assertTrue(ModernActionStyle.isOnScreen(id));
+        }
+        for (int id : new int[] {R.id.action_repeat, R.id.action_pip, R.id.action_search, R.id.action_share, R.id.action_playback_queue,
+                R.id.action_volume_normalization, R.id.action_video_stats, R.id.action_start_mix, R.id.action_screen_dimming}) {
+            org.junit.Assert.assertFalse(ModernActionStyle.isOnScreen(id));
+        }
+    }
 }

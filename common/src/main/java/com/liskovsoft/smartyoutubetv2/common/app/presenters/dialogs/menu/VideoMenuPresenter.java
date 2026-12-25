@@ -1034,7 +1034,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     }
 
     private void showLongTextDialog(String description) {
-        mDialogPresenter.appendLongTextCategory(mVideo.getTitle(), UiOptionItem.from(description));
+        mDialogPresenter.appendLongTextCategory(mVideo.getTitle(), UiOptionItem.from(description, mVideo.getSecondTitle(), null));
         mDialogPresenter.showDialog(mVideo.getTitle());
     }
 

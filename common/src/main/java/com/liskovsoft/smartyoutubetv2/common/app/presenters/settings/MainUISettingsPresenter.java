@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
@@ -54,28 +55,29 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
         appendModernInterface(settingsPresenter);
-        appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
+        appendCardPreviews(settingsPresenter);
+        appendCardStyle(settingsPresenter);
+        appendChannelSortingCategory(settingsPresenter);
+        appendPlaylistsSortingCategory(settingsPresenter);
+        appendRestorePlaylists(settingsPresenter);
+        appendScaleUI(settingsPresenter);
+        appendMiscCategory(settingsPresenter);
+        AppDialogUtil.appendAdvancedButton(getContext(), settingsPresenter, () -> appendAdvanced(settingsPresenter));
+
+        settingsPresenter.showDialog(getContext().getString(R.string.dialog_main_ui), mOnFinish);
+    }
+
+    private void appendAdvanced(AppDialogPresenter settingsPresenter) {
+        appendTopButtonsCategory(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
-        appendCardPreviews(settingsPresenter);
-        appendCardStyle(settingsPresenter);
         appendThumbSource(settingsPresenter);
-        //appendCardTitleLines(settingsPresenter);
-        appendChannelSortingCategory(settingsPresenter);
-        appendPlaylistsSortingCategory(settingsPresenter);
-        //appendPlaylistsCategoryStyle(settingsPresenter);
-        appendRestorePlaylists(settingsPresenter);
-        appendScaleUI(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendVideoGridScale(settingsPresenter);
         }
-        //appendTimeFormatCategory(settingsPresenter);
-        appendMiscCategory(settingsPresenter);
         appendClockSchedule(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.dialog_main_ui), mOnFinish);
     }
 
     /**

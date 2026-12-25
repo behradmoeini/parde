@@ -10,7 +10,9 @@ import androidx.annotation.Nullable;
 import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
+import com.stfalcon.chatkit.messages.MessageHolders;
 import com.stfalcon.chatkit.messages.MessagesListAdapter;
 
 public class LiveChatView extends com.stfalcon.chatkit.messages.MessagesList {
@@ -55,12 +57,14 @@ public class LiveChatView extends com.stfalcon.chatkit.messages.MessagesList {
 
         alignChat();
 
-        setVisibility(View.VISIBLE);
+        setVisibility(View.GONE); // no empty panel before the first message
 
         if (mAdapter == null) {
-            mAdapter = new MessagesListAdapter<>(SENDER_ID, (imageView, url, payload) ->
+            MessageHolders holders = new MessageHolders()
+                    .setIncomingTextConfig(LiveChatViewHolder.class, R.layout.modern_live_chat_item);
+            mAdapter = new MessagesListAdapter<>(SENDER_ID, holders, (imageView, url, payload) ->
                     Glide.with(getContext())
-                            .load(url)
+                            .load(CommentViewHolder.sharpAvatar(url))
                             .apply(ViewUtil.glideOptions())
                             .circleCrop() // resize image
                             .into(imageView));
@@ -68,7 +72,10 @@ public class LiveChatView extends com.stfalcon.chatkit.messages.MessagesList {
             setAdapter(mAdapter);
         }
 
-        mChatReceiver.setCallback(chatItem -> mAdapter.addToStart(ChatItemMessage.from(chatItem), true));
+        mChatReceiver.setCallback(chatItem -> {
+            setVisibility(View.VISIBLE);
+            mAdapter.addToStart(ChatItemMessage.from(chatItem), true);
+        });
     }
 
     private void alignChat() {

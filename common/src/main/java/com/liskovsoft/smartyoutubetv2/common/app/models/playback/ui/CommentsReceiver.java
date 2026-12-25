@@ -21,6 +21,13 @@ public interface CommentsReceiver {
     void onFinish(Backup backup);
     /** The answers to one comment, not the comments of the video */
     boolean isReplies();
+    /** Short number of all the comments or null */
+    String getCommentsCount();
+    /** The comments can be shown in two orders: top and newest */
+    boolean isSortable();
+    boolean isNewestFirst();
+    /** Loads the comments again in the other order */
+    void setNewestFirst(boolean newestFirst);
     String getLoadingMessage();
     String getErrorMessage();
 }

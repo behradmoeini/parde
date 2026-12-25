@@ -53,10 +53,21 @@ public final class ModernActionStyle {
         icon(R.id.action_sound_off, R.drawable.modern_ic_volume_off, R.drawable.modern_ic_volume_off_filled);
         icon(R.id.action_afr, R.drawable.modern_ic_hd, R.drawable.modern_ic_hd_filled);
         icon(R.id.action_content_block, R.drawable.modern_ic_block, R.drawable.modern_ic_block_filled);
+        icon(R.id.modern_action_more, R.drawable.modern_ic_more_vert, R.drawable.modern_ic_more_vert);
         icon(R.id.action_video_stats, R.drawable.modern_ic_bar_chart, R.drawable.modern_ic_bar_chart_filled);
     }
 
     private ModernActionStyle() {
+    }
+
+    /**
+     * Buttons that stay on the screen. The other enabled ones are in the "More" list.
+     */
+    public static boolean isOnScreen(int actionId) {
+        return actionId == R.id.lb_control_high_quality
+                || actionId == R.id.lb_control_closed_captioning
+                || actionId == R.id.action_video_speed
+                || GROUPS.containsKey(actionId) && actionId != R.id.action_share && actionId != R.id.action_playback_queue;
     }
 
     public static int groupOf(int actionId, boolean isTransport) {

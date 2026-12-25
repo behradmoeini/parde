@@ -9,8 +9,8 @@ public class VideoStatsAction extends TwoStateAction {
 
         String[] labels = new String[2];
         // Note, labels denote the action taken when clicked
-        labels[INDEX_OFF] = context.getString(R.string.player_tweaks);
-        labels[INDEX_ON] = context.getString(R.string.player_tweaks);
+        labels[INDEX_OFF] = context.getString(R.string.action_video_stats);
+        labels[INDEX_ON] = context.getString(R.string.action_video_stats);
         setLabels(labels);
     }
 }

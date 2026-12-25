@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="modern_browse_container" type="id" />
+    <item name="modern_action_more" type="id" />
     <item name="modern_action_id" type="id" />
     <item name="modern_action_label" type="id" />
+    <item name="modern_action_wide" type="id" />
     <item name="modern_action_group" type="id" />
     <item name="modern_button_text" type="id" />
     <item name="modern_transport_order" type="id" />

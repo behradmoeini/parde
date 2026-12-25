@@ -264,6 +264,16 @@ public class YouTubeMediaItemMetadata implements MediaItemMetadata {
     }
 
     @Override
+    public String getNewCommentsKey() {
+        return null;
+    }
+
+    @Override
+    public String getCommentsCount() {
+        return null;
+    }
+
+    @Override
     public boolean isUpcoming() {
         return mIsUpcoming;
     }

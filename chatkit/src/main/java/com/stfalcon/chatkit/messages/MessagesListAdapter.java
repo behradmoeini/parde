@@ -352,6 +352,27 @@ public class MessagesListAdapter<MESSAGE extends IMessage>
         }
     }
 
+    /**
+     * MOD: replaces one message with several ones. The first of them is shown at the top.
+     */
+    public void replace(MESSAGE message, List<MESSAGE> parts) {
+        int position = getMessagePosition(message);
+
+        if (position < 0 || parts.isEmpty()) {
+            return;
+        }
+
+        // The list is reversed: the message below has the smaller position
+        items.set(position, new Wrapper<>(parts.get(0)));
+
+        for (int i = 1; i < parts.size(); i++) {
+            items.add(position, new Wrapper<>(parts.get(i)));
+        }
+
+        notifyItemRangeInserted(position, parts.size() - 1);
+        notifyItemChanged(position + parts.size() - 1);
+    }
+
     public void setMaxItemsCount(int maxItemsCount) {
         this.maxItemsCount = maxItemsCount;
     }

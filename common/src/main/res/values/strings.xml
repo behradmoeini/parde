@@ -32,7 +32,7 @@
     <string name="option_background_playback_off">Disabled</string>
     <string name="option_background_playback_pip">Picture in picture</string>
     <string name="option_background_playback_only_audio">Only audio</string>
-    <string name="playback_settings">Advanced playback settings</string>
+    <string name="playback_settings">Playback settings</string>
     <string name="video_speed">Video speed</string>
     <string name="resolution_switch">Switch resolution</string>
     <string name="video_buffer">Video buffer</string>
@@ -840,6 +840,10 @@
     <string name="comments_disabled">Comments are disabled for this video</string>
     <string name="comments_title">Comments</string>
     <string name="comment_replies_title">Replies</string>
+    <string name="comments_top">Top</string>
+    <string name="comments_newest">Newest</string>
+    <string name="comment_read_more">Read more</string>
+    <string name="player_more">More</string>
     <string name="prefer_sabr_live">SABR live streams</string>
     <string name="prefer_sabr_live_desc">Experimental SABR live streams. Enable only if you have trouble with regular live streams.</string>
     <string name="live_edge">Keep up with live</string>
@@ -885,4 +889,6 @@
     <string name="color_button_green">Green</string>
     <string name="color_button_yellow">Yellow</string>
     <string name="color_button_action_none">None</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="video_quality">Quality</string>
 </resources>

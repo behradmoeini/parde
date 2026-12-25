@@ -151,6 +151,19 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         }
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        if (mGlue != null && getView() != null) {
+            getView().post(() -> {
+                if (mGlue != null && isResumed()) {
+                    mGlue.runPendingAction();
+                }
+            });
+        }
+    }
+
     private void onFocusChanged(View oldFocus, View newFocus) {
         boolean onProgress = newFocus != null && newFocus.getId() == R.id.playback_progress;
 

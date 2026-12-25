@@ -711,5 +711,6 @@ internal data class OverlayPanelHeaderRenderer(
 
 internal data class EngagementPanelTitleHeaderRenderer(
     val menu: Menu?,
-    val title: TextItem?
+    val title: TextItem?,
+    val contextualInfo: TextItem?
 )

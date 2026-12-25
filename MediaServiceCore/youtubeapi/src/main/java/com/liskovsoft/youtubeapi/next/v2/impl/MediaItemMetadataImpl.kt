@@ -261,6 +261,14 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
         return commentsKeyItem
     }
 
+    override fun getNewCommentsKey(): String? {
+        return commentsPanel?.getNewCommentsToken()
+    }
+
+    override fun getCommentsCount(): String? {
+        return commentsPanel?.getCommentsCount()
+    }
+
     override fun isUpcoming(): Boolean {
         return isUpcomingItem
     }

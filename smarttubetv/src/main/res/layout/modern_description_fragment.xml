@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The video description: title, channel/views/date and the text. Looks like the comments panel -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/modernPrefPanelBackground"
+    android:elevation="@dimen/lb_preference_decor_elevation"
+    android:orientation="vertical"
+    android:transitionGroup="false">
+
+    <LinearLayout
+        android:id="@+id/decor_title_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/modern_comment_heading_side"
+        android:paddingTop="@dimen/modern_comment_heading_top"
+        android:paddingEnd="@dimen/modern_comment_heading_side"
+        android:paddingBottom="@dimen/modern_comment_heading_bottom"
+        android:transitionGroup="false">
+
+        <TextView
+            android:id="@+id/decor_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textColor="@color/modern_text_primary"
+            android:textDirection="firstStrong"
+            android:textSize="@dimen/modern_comment_heading_text"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/description_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/modern_comment_footer_gap"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="@dimen/modern_comment_small_text"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@android:id/message"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:defaultFocusHighlightEnabled="false"
+        android:lineSpacingMultiplier="1.2"
+        android:paddingStart="@dimen/modern_comment_heading_side"
+        android:paddingTop="@dimen/modern_comment_footer_gap"
+        android:paddingEnd="@dimen/modern_comment_heading_side"
+        android:paddingBottom="@dimen/modern_comment_heading_top"
+        android:textColor="@color/modern_text_primary"
+        android:textDirection="firstStrong"
+        android:textSize="@dimen/modern_comment_text"
+        android:visibility="gone"
+        tools:targetApi="26" />
+
+    <androidx.leanback.widget.VerticalGridView
+        android:id="@android:id/list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:transitionGroup="true" />
+</LinearLayout>

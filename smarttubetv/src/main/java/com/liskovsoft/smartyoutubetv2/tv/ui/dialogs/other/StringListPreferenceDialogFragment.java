@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
@@ -36,6 +38,16 @@ public class StringListPreferenceDialogFragment extends LeanbackListPreferenceDi
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = super.onCreateView(inflater, container, savedInstanceState);
+
+        if (view != null && getPreference() instanceof StringListPreference) {
+            CharSequence info = ((StringListPreference) getPreference()).getInfo();
+            TextView infoView = view.findViewById(R.id.description_info);
+
+            if (infoView != null && !TextUtils.isEmpty(info)) {
+                infoView.setText(ViewUtil.keepPiecesTogether(info));
+                infoView.setVisibility(View.VISIBLE);
+            }
+        }
 
         if (mIsTransparent && view != null) {
             ViewUtil.enableTransparentDialog(getActivity(), view);

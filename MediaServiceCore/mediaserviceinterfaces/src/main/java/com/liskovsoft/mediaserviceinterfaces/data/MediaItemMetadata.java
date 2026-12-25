@@ -23,6 +23,10 @@ public interface MediaItemMetadata {
     boolean isLive();
     String getLiveChatKey();
     String getCommentsKey();
+    /** Same comments, the newest first */
+    String getNewCommentsKey();
+    /** Short number, e.g. 1.2K */
+    String getCommentsCount();
     boolean isUpcoming();
     String getChannelId();
     String getParams();

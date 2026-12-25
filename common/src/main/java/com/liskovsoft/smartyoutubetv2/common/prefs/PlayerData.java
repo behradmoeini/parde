@@ -1117,7 +1117,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsLegacyCodecsForced = Helpers.parseBoolean(split, 24, false);
         mSleepTimerHours = Helpers.parseFloat(split, 25, 0);
         // old player tweaks
-        mIsQualityInfoEnabled = Helpers.parseBoolean(split, 28, true);
+        // quality info (shown by default) was there
         mIsSpeedPerVideoEnabled = Helpers.parseBoolean(split, 29, false);
         mAspectRatio = Helpers.parseFloat(split, 30, PlayerEngine.ASPECT_RATIO_DEFAULT);
         mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, false);
@@ -1165,9 +1165,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mVolumeNormalizationChannels = Helpers.parseStrList(split, 73);
         mLastVolumeNormalizationMode = sanitizeLastVolumeNormalizationMode(Helpers.parseInt(
                 split,
-                66,
+                74,
                 mVolumeNormalizationMode != VOLUME_NORMALIZATION_OFF ?
                         mVolumeNormalizationMode : VOLUME_NORMALIZATION_SELECTED_CHANNELS));
+        // New position: hidden for everyone until it is turned on in the settings
+        mIsQualityInfoEnabled = Helpers.parseBoolean(split, 75, false);
         normalizeVolumeNormalizationChannels();
 
         if (speeds != null) {
@@ -1215,7 +1217,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsAfrResSwitchEnabled,
                 null, mAudioDelayMs, mIsAllSpeedEnabled, null, null, mIsLegacyCodecsForced, mSleepTimerHours,
                 null,
-                null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio, mIsGlobalClockEnabled,
+                null, null, mIsSpeedPerVideoEnabled, mAspectRatio, mIsGlobalClockEnabled,
                 mIsTimeCorrectionEnabled,
                 mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, mIsDoubleRefreshRateEnabled, mIsSeekConfirmPlayEnabled,
                 mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
@@ -1232,7 +1234,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mMusicSpeed, Helpers.mergeArray(mFormatsPerChannel.values().toArray()),
                 mIsFormatPerChannelEnabled, mVolumeNormalizationMode, mVolumeNormalizationIntensity,
                 mVolumeNormalizationChannels,
-                mLastVolumeNormalizationMode));
+                mLastVolumeNormalizationMode, mIsQualityInfoEnabled));
     }
 
     @Override

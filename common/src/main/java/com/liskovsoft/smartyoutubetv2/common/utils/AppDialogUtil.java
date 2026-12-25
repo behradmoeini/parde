@@ -1531,4 +1531,16 @@ public class AppDialogUtil {
 
         settingsPresenter.showDialog(playbackQueueCategoryTitle);
     }
+
+    /**
+     * A row that opens the rarely needed options as a page of their own
+     */
+    public static void appendAdvancedButton(Context context, AppDialogPresenter dialogPresenter, Runnable appendOptions) {
+        String title = context.getString(R.string.settings_advanced);
+
+        dialogPresenter.appendSingleButton(UiOptionItem.from(title, optionItem -> {
+            appendOptions.run();
+            dialogPresenter.showDialog(title);
+        }));
+    }
 }

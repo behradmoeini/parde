@@ -754,6 +754,10 @@
     <string name="comments_disabled">نظرات برای این ویدیو غیرفعال است</string>
     <string name="comments_title">نظرات</string>
     <string name="comment_replies_title">پاسخ‌ها</string>
+    <string name="comments_top">برترین</string>
+    <string name="comments_newest">جدیدترین</string>
+    <string name="comment_read_more">ادامه</string>
+    <string name="player_more">بیشتر</string>
     <string name="prefer_sabr_live">پخش زنده SABR</string>
     <string name="prefer_sabr_live_desc">پخش زنده آزمایشی SABR. فقط در صورت داشتن مشکل با پخش‌های زنده معمولی فعال کنید.</string>
     <string name="remote_control_dial">نمایش در فهرست پخش یوتیوب (DIAL)</string>
@@ -778,4 +782,6 @@
     <string name="modern_off">خاموش</string>
     <string name="modern_try_again">تلاش دوباره</string>
     <string name="repeat_mode_loop_list">تکرار کل فهرست پخش</string>
+    <string name="settings_advanced">پیشرفته</string>
+    <string name="video_quality">کیفیت</string>
 </resources>

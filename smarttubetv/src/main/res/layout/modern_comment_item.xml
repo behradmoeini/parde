@@ -67,8 +67,19 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif"
                 android:lineSpacingMultiplier="1.1"
+                android:ellipsize="end"
                 android:maxLines="50"
                 android:textDirection="firstStrong" />
+
+            <TextView
+                android:id="@+id/comment_more"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/modern_comment_text_gap"
+                android:text="@string/comment_read_more"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="@dimen/modern_comment_small_text"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/comment_footer"

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="ModernCommentChip" tools:targetApi="26">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/modern_comment_chip_bg</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingStart">@dimen/modern_comment_chip_side</item>
+        <item name="android:paddingEnd">@dimen/modern_comment_chip_side</item>
+        <item name="android:paddingTop">@dimen/modern_comment_chip_top</item>
+        <item name="android:paddingBottom">@dimen/modern_comment_chip_top</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/modern_comment_chip_text</item>
+        <item name="android:textSize">@dimen/modern_comment_small_text</item>
+    </style>
+</resources>

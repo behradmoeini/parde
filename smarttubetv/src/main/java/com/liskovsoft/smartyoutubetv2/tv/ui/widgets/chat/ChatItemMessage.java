@@ -1,11 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat;
 
-import android.text.TextUtils;
-
 import com.liskovsoft.mediaserviceinterfaces.data.ChatItem;
 import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.stfalcon.chatkit.commons.models.IMessage;
 
 import java.util.ArrayList;
@@ -16,6 +13,10 @@ import java.util.List;
 public class ChatItemMessage implements IMessage {
     private static final int MAX_LENGTH = 700;
     private static final int LINE_LENGTH = 30;
+    /** Lines of a long comment before it's opened */
+    static final int COLLAPSED_LINES = 6;
+    /** More characters than a real line has: only comments that surely don't fit are shortened */
+    private static final int FULL_LINE_LENGTH = 45;
     private String mId;
     private CharSequence mText;
     private ChatItemAuthor mAuthor;
@@ -24,12 +25,13 @@ public class ChatItemMessage implements IMessage {
     // A long comment is shown as several rows: author on the first one, likes and replies on the last one
     private boolean mIsFirstPart = true;
     private boolean mIsLastPart = true;
+    private boolean mIsCollapsed;
 
     public static ChatItemMessage from(ChatItem chatItem) {
         ChatItemMessage message = new ChatItemMessage();
         message.mId = chatItem.getId();
         if (chatItem.getMessage() != null && !chatItem.getMessage().trim().isEmpty()) {
-            message.mText = TextUtils.concat(Utils.bold(chatItem.getAuthorName()), ": ", chatItem.getMessage());
+            message.mText = chatItem.getMessage().trim();
         }
         message.mAuthor = ChatItemAuthor.from(chatItem);
         message.mCreatedAt = new Date();
@@ -46,11 +48,38 @@ public class ChatItemMessage implements IMessage {
         message.mAuthor = ChatItemAuthor.from(commentItem);
         message.mCreatedAt = new Date();
         message.mCommentItem = commentItem;
+        message.mIsCollapsed = isLong(message.mText);
 
         return message;
     }
 
-    public static List<ChatItemMessage> fromSplit(CommentItem commentItem) {
+    /** Doesn't fit in {@link #COLLAPSED_LINES} lines */
+    static boolean isLong(CharSequence text) {
+        if (text == null) {
+            return false;
+        }
+
+        int lines = 0;
+
+        for (String line : text.toString().split("\n")) {
+            lines += Math.max(1, (width(line) + FULL_LINE_LENGTH - 1) / FULL_LINE_LENGTH);
+        }
+
+        return lines > COLLAPSED_LINES;
+    }
+
+    /** The whole text: one row, or several ones when it's taller than the screen */
+    public List<ChatItemMessage> expand() {
+        List<ChatItemMessage> parts = fromSplit(mCommentItem);
+
+        for (ChatItemMessage part : parts) {
+            part.mIsCollapsed = false;
+        }
+
+        return parts;
+    }
+
+    private static List<ChatItemMessage> fromSplit(CommentItem commentItem) {
         if (shouldSplit(commentItem)) {
             List<String> comments = splitByWidth(commentItem.getMessage(), getRealMaxLen(commentItem.getMessage()));
             List<ChatItemMessage> result = new ArrayList<>();
@@ -110,7 +139,7 @@ public class ChatItemMessage implements IMessage {
         return Collections.singletonList(from(commentItem));
     }
 
-    public static boolean shouldSplit(CommentItem commentItem) {
+    private static boolean shouldSplit(CommentItem commentItem) {
         return commentItem != null && commentItem.getMessage() != null && width(commentItem.getMessage()) > getRealMaxLen(commentItem.getMessage());
     }
 
@@ -228,6 +257,10 @@ public class ChatItemMessage implements IMessage {
         return mCreatedAt;
     }
 
+    public boolean isCollapsed() {
+        return mIsCollapsed;
+    }
+
     public boolean isFirstPart() {
         return mIsFirstPart;
     }
@@ -241,6 +274,7 @@ public class ChatItemMessage implements IMessage {
         if (other != null && Helpers.equals(mId, other.mId)) {
             mIsFirstPart = other.mIsFirstPart;
             mIsLastPart = other.mIsLastPart;
+            mIsCollapsed = other.mIsCollapsed;
         }
     }
 

@@ -2,7 +2,8 @@
 <!-- Buttons inside a group have no own background: the group pill is drawn by the bar -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
-        <shape android:shape="oval">
+        <shape android:shape="rectangle">
+            <corners android:radius="100dp" />
             <solid android:color="@color/modern_rail_selected_pill" />
         </shape>
     </item>
