@@ -521,6 +521,8 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAutoHideUiWhenPausedEnabled(option.isSelected()),
                 mPlayerTweaksData.isAutoHideUiWhenPausedEnabled()));
 
+        options.add(AppDialogUtil.createVideoPresetChannelOption(getContext()));
+
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
     }
 

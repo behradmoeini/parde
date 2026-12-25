@@ -103,6 +103,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsSubtitlesVideoLanguageEnabled;
     private boolean mIsSpeedPerChannelEnabled;
     private final Map<String, SpeedItem> mSpeeds = new HashMap<>();
+    private final Map<String, ChannelFormat> mFormatsPerChannel = new HashMap<>();
+    private boolean mIsFormatPerChannelEnabled;
     private float mPitch;
     private long mAfrSwitchTimeMs;
     private List<String> mLastAudioLanguages;
@@ -135,6 +137,32 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         @Override
         public String toString() {
             return Helpers.mergeObj(channelId, speed);
+        }
+    }
+
+    private static class ChannelFormat {
+        public String channelId;
+        public FormatItem format;
+
+        public ChannelFormat(String channelId, FormatItem format) {
+            this.channelId = channelId;
+            this.format = format;
+        }
+
+        public static ChannelFormat fromString(String specs) {
+            String[] split = Helpers.splitObj(specs);
+
+            if (split == null || split.length != 2) {
+                return new ChannelFormat(null, null);
+            }
+
+            return new ChannelFormat(Helpers.parseStr(split[0]), ExoFormatItem.from(Helpers.parseStr(split[1])));
+        }
+
+        @NonNull
+        @Override
+        public String toString() {
+            return Helpers.mergeObj(channelId, format);
         }
     }
 
@@ -436,6 +464,39 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public boolean isSubtitlesTempDisabled() {
         return mIsSubtitlesTempDisabled;
+    }
+
+    public FormatItem getFormatPerChannel(String channelId) {
+        if (channelId == null) {
+            return null;
+        }
+
+        ChannelFormat format = mFormatsPerChannel.get(channelId);
+
+        return format != null ? format.format : null;
+    }
+
+    public void setFormatPerChannel(String channelId, FormatItem format) {
+        if (channelId == null) {
+            return;
+        }
+
+        if (format == null) {
+            mFormatsPerChannel.remove(channelId);
+        } else {
+            mFormatsPerChannel.put(channelId, new ChannelFormat(channelId, format));
+        }
+
+        persistState();
+    }
+
+    public boolean isFormatPerChannelEnabled() {
+        return mIsFormatPerChannelEnabled;
+    }
+
+    public void setFormatPerChannelEnabled(boolean enable) {
+        mIsFormatPerChannelEnabled = enable;
+        persistState();
     }
 
     public FormatItem getLastSubtitleFormat() {
@@ -982,11 +1043,23 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsNoUiSeekEnabled = Helpers.parseBoolean(split, 66, false);
         mIsSubtitlesVideoLanguageEnabled = Helpers.parseBoolean(split, 67, false);
         mMusicSpeed = Helpers.parseFloat(split, 68, 1.0f);
+        String[] formatsPerChannel = Helpers.parseArray(split, 63);
+        mIsFormatPerChannelEnabled = Helpers.parseBoolean(split, 70, false);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
                 SpeedItem item = SpeedItem.fromString(speedSpec);
                 mSpeeds.put(item.channelId, item);
+            }
+        }
+
+        if (formatsPerChannel != null) {
+            for (String formatSpec : formatsPerChannel) {
+                ChannelFormat item = ChannelFormat.fromString(formatSpec);
+
+                if (item.channelId != null && item.format != null) {
+                    mFormatsPerChannel.put(item.channelId, item);
+                }
             }
         }
 
@@ -1022,7 +1095,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled,
                 mLastAudioLanguages, mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSleepTimerCloseAppEnabled, mSubtitleFormatsPerChannel,
-                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled, mMusicSpeed));
+                mIsHoldOkSpeedBoostEnabled, mIsNoUiSeekEnabled, mIsSubtitlesVideoLanguageEnabled, mMusicSpeed, Helpers.mergeArray(mFormatsPerChannel.values().toArray()),
+                mIsFormatPerChannelEnabled));
     }
 
     @Override
@@ -1031,6 +1105,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         // reset on profile change
         mSpeeds.clear();
+        mFormatsPerChannel.clear();
 
         restoreState();
     }
