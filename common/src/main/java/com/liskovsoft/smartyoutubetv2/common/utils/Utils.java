@@ -954,6 +954,9 @@ public class Utils {
             case PlayerConstants.PLAYBACK_MODE_LIST:
                 MessageHelpers.showMessage(context, R.string.repeat_mode_pause_alt);
                 break;
+            case PlayerConstants.PLAYBACK_MODE_LOOP_LIST:
+                MessageHelpers.showMessage(context, R.string.repeat_mode_loop_list);
+                break;
             case PlayerConstants.PLAYBACK_MODE_CLOSE:
                 MessageHelpers.showMessage(context, R.string.repeat_mode_none);
                 break;

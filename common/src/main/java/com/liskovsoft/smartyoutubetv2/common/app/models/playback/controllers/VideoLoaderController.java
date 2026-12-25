@@ -541,6 +541,13 @@ public class VideoLoaderController extends BasePlayerController {
                     stopPlayback();
                 }
                 break;
+            case PlayerConstants.PLAYBACK_MODE_LOOP_LIST:
+                if (video.hasNextPlaylist() || mPlaylist.getNext() != null) {
+                    loadNext();
+                } else {
+                    restartPlaylistIfNeeded();
+                }
+                break;
             case PlayerConstants.PLAYBACK_MODE_LIST:
                 // if video has a playlist load next or restart playlist
                 if (video.hasNextPlaylist() || mPlaylist.getNext() != null) {

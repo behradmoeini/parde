@@ -1010,6 +1010,7 @@ public class AppDialogUtil {
                 {R.string.repeat_mode_one, PlayerConstants.PLAYBACK_MODE_ONE},
                 {R.string.repeat_mode_shuffle, PlayerConstants.PLAYBACK_MODE_SHUFFLE},
                 {R.string.repeat_mode_pause_alt, PlayerConstants.PLAYBACK_MODE_LIST},
+                {R.string.repeat_mode_loop_list, PlayerConstants.PLAYBACK_MODE_LOOP_LIST},
                 {R.string.repeat_mode_reverse_list, PlayerConstants.PLAYBACK_MODE_REVERSE_LIST},
                 {R.string.repeat_mode_pause, PlayerConstants.PLAYBACK_MODE_PAUSE},
                 {R.string.repeat_mode_none, PlayerConstants.PLAYBACK_MODE_CLOSE}

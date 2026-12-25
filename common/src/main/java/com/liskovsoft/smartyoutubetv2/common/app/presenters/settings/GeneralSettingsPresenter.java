@@ -661,7 +661,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setScreensaverTimeoutMs(GeneralData.SCREENSAVER_TIMEOUT_NEVER),
                 screensaverTimeoutMs == GeneralData.SCREENSAVER_TIMEOUT_NEVER));
 
-        for (int timeoutSec : new int[] {5, 15, 30}) {
+        for (int timeoutSec : new int[] {1, 5, 15, 30}) {
             int timeoutMs = timeoutSec * 1_000;
             options.add(UiOptionItem.from(
                     getContext().getString(R.string.ui_hide_timeout_sec, timeoutSec),

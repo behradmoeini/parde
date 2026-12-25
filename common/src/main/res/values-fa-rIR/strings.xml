@@ -773,4 +773,5 @@
     <string name="modern_on">روشن</string>
     <string name="modern_off">خاموش</string>
     <string name="modern_try_again">تلاش دوباره</string>
+    <string name="repeat_mode_loop_list">تکرار کل فهرست پخش</string>
 </resources>
