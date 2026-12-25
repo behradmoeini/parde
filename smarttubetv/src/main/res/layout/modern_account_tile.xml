@@ -8,7 +8,7 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame
+    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernAvatarFrame
         android:id="@+id/modern_account_avatar_frame"
         android:layout_width="@dimen/modern_picker_avatar"
         android:layout_height="@dimen/modern_picker_avatar"
@@ -31,7 +31,7 @@
             android:importantForAccessibility="no"
             android:src="@drawable/modern_ic_add"
             android:visibility="gone" />
-    </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame>
+    </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernAvatarFrame>
 
     <TextView
         android:id="@+id/modern_account_name"

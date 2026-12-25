@@ -266,8 +266,29 @@ class YouTubeContentService implements ContentService {
         return RxHelper.create(emitter -> {
             checkSigned();
 
-            emitGroups(emitter, getBrowseService2().getHome());
+            kotlin.Pair<List<MediaGroup>, String> home = getBrowseService2().getHome();
+
+            // Guests have no Home until YouTube learns something about them. Don't leave the first screen blank.
+            if (isBlank(home) && !getSignInService().isSigned()) {
+                home = getBrowseService2().getMusic();
+            }
+
+            emitGroups(emitter, home);
         });
+    }
+
+    private static boolean isBlank(kotlin.Pair<List<MediaGroup>, String> content) {
+        if (content == null || content.getFirst() == null) {
+            return true;
+        }
+
+        for (MediaGroup group : content.getFirst()) {
+            if (group != null && (!group.isEmpty() || group.getNextPageKey() != null)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override

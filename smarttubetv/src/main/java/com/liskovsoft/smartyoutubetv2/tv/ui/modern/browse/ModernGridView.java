@@ -71,7 +71,7 @@ public class ModernGridView extends FrameLayout implements ModernSection {
         mGridView.setNumColumns(mColumns);
         // Columns as wide as the tiles: the space between them is the tile gap, not the leftover width
         mGridView.setColumnWidth(mWidth);
-        // Tiles draw their focus ring outside of their bounds (the padding keeps room for the ring of the first row)
+        // Tiles draw their focus plate outside of their bounds (the padding keeps room for the plate of the first row)
         mGridView.setClipChildren(false);
         mGridView.setClipToPadding(false);
         int topMargin = res.getDimensionPixelSize(R.dimen.modern_tile_top_margin);
@@ -79,7 +79,7 @@ public class ModernGridView extends FrameLayout implements ModernSection {
         mGridView.setHorizontalSpacing(gap);
         mGridView.setVerticalSpacing(res.getDimensionPixelSize(R.dimen.modern_shelf_spacing));
         mGridView.setWindowAlignment(BaseGridView.WINDOW_ALIGN_NO_EDGE);
-        // The focused row stays below the top padding: room for its focus ring
+        // The focused row stays below the top padding: room for its focus plate
         mGridView.setWindowAlignmentOffset(topMargin);
         mGridView.setWindowAlignmentOffsetPercent(BaseGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED);
         mGridView.setItemAlignmentOffset(0);

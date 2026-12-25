@@ -57,9 +57,8 @@
     <dimen name="modern_tile_clip_room">9dp</dimen>
     <dimen name="modern_tile_text_area">97.5dp</dimen>
     <dimen name="modern_tile_thumb_radius">9dp</dimen>
-    <dimen name="modern_focus_ring_width">4.5dp</dimen>
-    <dimen name="modern_focus_ring_inset">4.2dp</dimen>
-    <dimen name="modern_focus_ring_radius">13.2dp</dimen>
+    <dimen name="modern_focus_plate_inset">7dp</dimen>
+    <dimen name="modern_focus_plate_radius">15dp</dimen>
     <dimen name="modern_tile_title_top">12dp</dimen>
     <dimen name="modern_tile_title_size">18sp</dimen>
     <dimen name="modern_tile_title_line_height">24dp</dimen>

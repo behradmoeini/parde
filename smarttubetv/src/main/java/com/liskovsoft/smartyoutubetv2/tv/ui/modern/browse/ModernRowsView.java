@@ -257,7 +257,7 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             mItems = view.findViewById(R.id.modern_shelf_items);
             mItems.setHorizontalSpacing(mTileGap);
             mItems.setRecycledViewPool(mCardPool);
-            // The row is clipped a little before the content start: room for the focus ring,
+            // The row is clipped a little before the content start: room for the focus plate,
             // previous tiles never slide under the navigation rail
             int clipRoom = getResources().getDimensionPixelSize(R.dimen.modern_tile_clip_room);
             mItems.setPadding(clipRoom, mItems.getPaddingTop(), mItems.getPaddingRight(), mItems.getPaddingBottom());

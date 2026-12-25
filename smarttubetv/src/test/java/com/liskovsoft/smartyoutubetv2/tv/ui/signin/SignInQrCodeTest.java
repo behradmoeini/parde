@@ -21,7 +21,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = {17, 28}, manifest = Config.NONE, application = Application.class)
+@Config(sdk = {19, 28}, manifest = Config.NONE, application = Application.class)
 public class SignInQrCodeTest {
     @Test
     public void youtubeActivationCodeSurvivesScanning() throws Exception {

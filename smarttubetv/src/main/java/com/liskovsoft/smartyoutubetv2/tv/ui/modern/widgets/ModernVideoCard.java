@@ -38,7 +38,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 /**
  * Tile of a video, a playlist or a channel.<br/>
  * Rounded thumbnail (circle for channels) with duration badge and resume bar, title and two metadata lines.
- * The focus ring and the playlist stack are drawn outside of the thumbnail bounds.
+ * The focus plate and the playlist stack are drawn outside of the thumbnail bounds.
  */
 public class ModernVideoCard extends LinearLayout {
     public static final int KIND_VIDEO = 0;
@@ -47,15 +47,16 @@ public class ModernVideoCard extends LinearLayout {
     private static final long PREVIEW_START_DELAY_MS = 2_000;
     private static final long PREFETCH_DELAY_MS = 1_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
-    private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mPlatePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
     private final Path mStackPath = new Path();
-    private float mRingInset;
-    private float mRingRadius;
+    private int mPlateColor;
+    private float mPlateInset;
+    private float mPlateRadius;
     private float mThumbRadius;
-    private float mRingAlpha;
-    private ValueAnimator mRingAnimator;
+    private float mPlateAlpha;
+    private ValueAnimator mPlateAnimator;
     private FrameLayout mThumbFrame;
     private ImageView mThumb;
     private View mDurationBox;
@@ -113,6 +114,10 @@ public class ModernVideoCard extends LinearLayout {
 
         setWillNotDraw(false);
 
+        if (Build.VERSION.SDK_INT >= 26) {
+            setDefaultFocusHighlightEnabled(false); // the plate is enough
+        }
+
         mThumbFrame = findViewById(R.id.modern_card_thumb_frame);
         mThumb = findViewById(R.id.modern_card_thumb);
         mDurationBox = findViewById(R.id.modern_card_duration_box);
@@ -129,11 +134,9 @@ public class ModernVideoCard extends LinearLayout {
         mPrimaryColor = ContextCompat.getColor(getContext(), R.color.modern_text_primary);
         mSecondaryColor = ContextCompat.getColor(getContext(), R.color.modern_text_secondary);
 
-        mRingPaint.setStyle(Paint.Style.STROKE);
-        mRingPaint.setStrokeWidth(getResources().getDimension(R.dimen.modern_focus_ring_width));
-        mRingPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_focus_ring));
-        mRingInset = getResources().getDimension(R.dimen.modern_focus_ring_inset);
-        mRingRadius = getResources().getDimension(R.dimen.modern_focus_ring_radius);
+        mPlateColor = ContextCompat.getColor(getContext(), R.color.modern_focus_plate);
+        mPlateInset = getResources().getDimension(R.dimen.modern_focus_plate_inset);
+        mPlateRadius = getResources().getDimension(R.dimen.modern_focus_plate_radius);
         mThumbRadius = getResources().getDimension(R.dimen.modern_tile_thumb_radius);
         mChannelSize = ModernTiles.size(getContext(), R.dimen.modern_channel_tile_size);
         mStackPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_white_20));
@@ -170,15 +173,15 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
-     * UI tweak setting: square thumbnails (and focus ring) when rounded corners are off.
+     * UI tweak setting: square thumbnails (and focus plate) when rounded corners are off.
      */
     public void setRoundedCorners(boolean rounded) {
         float thumbRadius = rounded ? getResources().getDimension(R.dimen.modern_tile_thumb_radius) : 0;
-        float ringRadius = rounded ? getResources().getDimension(R.dimen.modern_focus_ring_radius) : getResources().getDimension(R.dimen.modern_focus_ring_width);
+        float plateRadius = rounded ? getResources().getDimension(R.dimen.modern_focus_plate_radius) : 0;
 
         if (thumbRadius != mThumbRadius) {
             mThumbRadius = thumbRadius;
-            mRingRadius = ringRadius;
+            mPlateRadius = plateRadius;
             invalidateThumbOutline();
             invalidate();
         }
@@ -275,7 +278,7 @@ public class ModernVideoCard extends LinearLayout {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
 
         mTitle.setTextColor(gainFocus ? mPrimaryColor : mSecondaryColor);
-        animateRing(gainFocus ? 1 : 0);
+        animatePlate(gainFocus ? 1 : 0);
         setTitleScrolling(gainFocus);
 
         if (gainFocus) {
@@ -371,6 +374,7 @@ public class ModernVideoCard extends LinearLayout {
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        drawPlate(canvas);
         super.dispatchDraw(canvas);
 
         float left = mThumbFrame.getLeft();
@@ -381,17 +385,30 @@ public class ModernVideoCard extends LinearLayout {
         if (mKind == KIND_PLAYLIST) {
             drawStack(canvas, left, top, right);
         }
+    }
 
-        if (mRingAlpha <= 0) {
+    /**
+     * Focus is a soft plate under the whole card, no outline.
+     */
+    private void drawPlate(Canvas canvas) {
+        if (mPlateAlpha <= 0) {
             return;
         }
 
-        float halfStroke = mRingPaint.getStrokeWidth() / 2;
-        mRect.set(left - mRingInset + halfStroke, top - mRingInset + halfStroke,
-                right + mRingInset - halfStroke, bottom + mRingInset - halfStroke);
-        mRingPaint.setAlpha(Math.round(mRingAlpha * 255));
-        float radius = mKind == KIND_CHANNEL ? mRect.width() / 2 : mRingRadius - halfStroke;
-        canvas.drawRoundRect(mRect, radius, radius, mRingPaint);
+        float bottom = mThumbFrame.getBottom();
+
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child.getVisibility() == View.VISIBLE) {
+                bottom = Math.max(bottom, child.getBottom());
+            }
+        }
+
+        mRect.set(mThumbFrame.getLeft() - mPlateInset, mThumbFrame.getTop() - mPlateInset,
+                mThumbFrame.getRight() + mPlateInset, bottom + mPlateInset);
+        mPlatePaint.setColor(mPlateColor);
+        mPlatePaint.setAlpha(Math.round(mPlateAlpha * Color.alpha(mPlateColor)));
+        canvas.drawRoundRect(mRect, mPlateRadius, mPlateRadius, mPlatePaint);
     }
 
     private void drawStack(Canvas canvas, float left, float top, float right) {
@@ -412,19 +429,19 @@ public class ModernVideoCard extends LinearLayout {
         canvas.restore();
     }
 
-    private void animateRing(float target) {
-        if (mRingAnimator != null) {
-            mRingAnimator.cancel();
+    private void animatePlate(float target) {
+        if (mPlateAnimator != null) {
+            mPlateAnimator.cancel();
         }
 
-        mRingAnimator = ValueAnimator.ofFloat(mRingAlpha, target);
-        mRingAnimator.setDuration(ModernTheme.ANIM_FAST_MS);
-        mRingAnimator.setInterpolator(ModernTheme.fastInterpolator());
-        mRingAnimator.addUpdateListener(animation -> {
-            mRingAlpha = (float) animation.getAnimatedValue();
+        mPlateAnimator = ValueAnimator.ofFloat(mPlateAlpha, target);
+        mPlateAnimator.setDuration(ModernTheme.ANIM_FAST_MS);
+        mPlateAnimator.setInterpolator(ModernTheme.fastInterpolator());
+        mPlateAnimator.addUpdateListener(animation -> {
+            mPlateAlpha = (float) animation.getAnimatedValue();
             invalidate();
         });
-        mRingAnimator.start();
+        mPlateAnimator.start();
     }
 
     private void updateResumeProgress() {

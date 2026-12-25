@@ -104,13 +104,13 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
     @Override
     protected void onRowPresenterCreated(ListRowPresenter presenter) {
-        // Item wrappers clip the focus ring drawn outside of the tile
+        // Item wrappers clip the focus plate drawn outside of the tile
         presenter.enableChildRoundedCorners(false);
         presenter.setShadowEnabled(false);
     }
 
     /**
-     * Suggestions behave like home shelves: focused tile aligned to the start, focus ring not clipped.
+     * Suggestions behave like home shelves: focused tile aligned to the start, focus plate not clipped.
      */
     @Override
     protected void onRowViewHolderCreated(RowPresenter.ViewHolder holder) {

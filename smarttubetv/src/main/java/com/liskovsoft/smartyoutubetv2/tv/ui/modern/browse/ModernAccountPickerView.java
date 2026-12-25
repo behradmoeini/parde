@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse;
 
 import android.content.Context;
-import android.graphics.Canvas;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,7 +17,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernAvatarFrame;
 
 import java.util.List;
 
@@ -93,7 +92,7 @@ public class ModernAccountPickerView extends FrameLayout {
     }
 
     private void bindAccount(View tile, Account account) {
-        ModernRingFrame frame = tile.findViewById(R.id.modern_account_avatar_frame);
+        ModernAvatarFrame frame = tile.findViewById(R.id.modern_account_avatar_frame);
         ImageView avatar = tile.findViewById(R.id.modern_account_avatar);
         TextView name = tile.findViewById(R.id.modern_account_name);
         TextView handle = tile.findViewById(R.id.modern_account_handle);
@@ -114,7 +113,7 @@ public class ModernAccountPickerView extends FrameLayout {
     }
 
     private void bindAdd(View tile) {
-        ModernRingFrame frame = tile.findViewById(R.id.modern_account_avatar_frame);
+        ModernAvatarFrame frame = tile.findViewById(R.id.modern_account_avatar_frame);
         tile.findViewById(R.id.modern_account_add).setVisibility(View.VISIBLE);
         ((TextView) tile.findViewById(R.id.modern_account_name)).setText(R.string.modern_add_account);
         tile.findViewById(R.id.modern_account_handle).setVisibility(View.GONE);
@@ -141,20 +140,5 @@ public class ModernAccountPickerView extends FrameLayout {
 
         mAccounts.invalidate();
         invalidate();
-    }
-
-    @Override
-    protected void dispatchDraw(Canvas canvas) {
-        super.dispatchDraw(canvas);
-
-        // Focus ring of the round tiles, outside of their circular clip
-        for (int i = 0; i < mAccounts.getChildCount(); i++) {
-            ViewGroup tile = (ViewGroup) mAccounts.getChildAt(i);
-            ModernRingFrame frame = tile.findViewById(R.id.modern_account_avatar_frame);
-            canvas.save();
-            canvas.translate(mAccounts.getLeft() + tile.getLeft(), mAccounts.getTop() + tile.getTop());
-            frame.drawRing(canvas);
-            canvas.restore();
-        }
     }
 }
