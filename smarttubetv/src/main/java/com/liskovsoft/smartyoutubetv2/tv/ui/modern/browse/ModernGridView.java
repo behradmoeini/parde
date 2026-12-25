@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -107,6 +108,24 @@ public class ModernGridView extends FrameLayout implements ModernSection {
     @Override
     public View getView() {
         return this;
+    }
+
+    /**
+     * The last row may be short: Down goes to its last tile when nothing is right below.
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && mGridView.hasFocus()) {
+            int last = mAdapter.size() - 1;
+            int position = mGridView.getSelectedPosition();
+
+            if (position >= 0 && position + mColumns > last && position / mColumns < last / mColumns) {
+                mGridView.setSelectedPositionSmooth(last);
+                return true;
+            }
+        }
+
+        return super.dispatchKeyEvent(event);
     }
 
     /**

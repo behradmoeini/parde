@@ -399,7 +399,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
                 }
             }
 
-            if (isSaved && video.belongsToUserPlaylists()) { // allow deletion only from the Playlists section
+            if ((isSaved || video.playlistId != null) && video.belongsToUserPlaylists()) { // allow deletion only from the Playlists section
                 if (video.playlistId == null) {
                     MessageHelpers.showMessage(getContext(), R.string.cant_delete_empty_playlist);
                 } else {

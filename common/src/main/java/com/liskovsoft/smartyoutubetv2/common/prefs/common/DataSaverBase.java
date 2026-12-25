@@ -123,7 +123,7 @@ public abstract class DataSaverBase extends DataChangeBase implements ProfileCha
         if (mPersistImmediately) {
             Utils.post(mPersistStateInt);
         } else {
-            Utils.postDelayed(mPersistStateInt, 10_000);
+            Utils.postDelayed(mPersistStateInt, 1_000);
         }
     }
 

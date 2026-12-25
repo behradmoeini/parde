@@ -89,6 +89,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsLongSpeedListEnabled;
     private boolean mIsExtraLongSpeedListEnabled;
     private int mPlayerDataSource;
+    private int mSessionPlayerDataSource = -1;
     private boolean mUnlockAllFormats;
     private boolean mIsBufferOnStreamsDisabled;
     private boolean mIsSectionPlaylistEnabled;
@@ -306,11 +307,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     public int getPlayerDataSource() {
-        return mPlayerDataSource;
+        return mSessionPlayerDataSource != -1 ? mSessionPlayerDataSource : mPlayerDataSource;
+    }
+
+    /**
+     * Automatic fallback after a network error. Lives until the app restarts, the user's choice stays as is.
+     */
+    public void setSessionPlayerDataSource(int dataSource) {
+        mSessionPlayerDataSource = dataSource;
     }
 
     public void setPlayerDataSource(int dataSource) {
         mPlayerDataSource = dataSource;
+        mSessionPlayerDataSource = -1;
         persistData();
     }
 
@@ -846,7 +855,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     private void persistData() {
-        Utils.postDelayed(mPersistDataInt, 10_000);
+        Utils.postDelayed(mPersistDataInt, 1_000);
     }
 
     private void persistDataInt() {

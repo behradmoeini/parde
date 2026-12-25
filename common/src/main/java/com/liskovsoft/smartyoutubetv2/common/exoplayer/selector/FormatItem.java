@@ -66,6 +66,10 @@ public interface FormatItem {
             return name != null && name.contains("av01");
         }
 
+        public boolean isHdrPreset() {
+            return name != null && name.toLowerCase().contains("hdr");
+        }
+
         public int getWidth() {
             return format != null ? format.getWidth() : -1;
         }

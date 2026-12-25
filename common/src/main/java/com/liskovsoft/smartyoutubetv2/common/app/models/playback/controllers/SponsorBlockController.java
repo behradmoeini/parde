@@ -374,7 +374,9 @@ public class SponsorBlockController extends BasePlayerController {
                 }
             } else {
                 SponsorSegment lastSegment = foundSegment.get(foundSegment.size() - 1);
-                if (isSkipAction && isPositionInsideSegment(lastSegment.getEndMs() + 3_000, segment, fullMatch)) {
+                // The next one starts inside or right after the last one. Playing the short gap between them looks like a missed skip.
+                if (isSkipAction && segment.getStartMs() >= lastSegment.getStartMs() &&
+                        segment.getStartMs() <= lastSegment.getEndMs() + 3_000 && segment.getEndMs() > lastSegment.getEndMs()) {
                     foundSegment.add(segment);
                 }
             }

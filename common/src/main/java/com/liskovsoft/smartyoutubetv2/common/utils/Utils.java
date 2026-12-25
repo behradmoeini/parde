@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.utils;
 
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import android.view.Display;
+import android.hardware.display.DisplayManager;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -1028,12 +1031,31 @@ public class Utils {
         return stateService.isEmpty();
     }
 
+    /**
+     * @return false only when the TV surely can't show HDR
+     */
+    private static boolean isHdrDisplay(Context context) {
+        if (context == null || VERSION.SDK_INT < 24) {
+            return true;
+        }
+
+        DisplayManager manager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+        Display display = manager != null ? manager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        Display.HdrCapabilities capabilities = display != null ? display.getHdrCapabilities() : null;
+
+        return capabilities == null || capabilities.getSupportedHdrTypes().length > 0;
+    }
+
     public static boolean isPresetSupported(VideoPreset preset) {
         if (preset.isVP9Preset() && !DeviceHelpers.isVP9ResolutionSupported(preset.getHeight())) {
             return false;
         }
 
         if (preset.isAV1Preset() && !DeviceHelpers.isAV1ResolutionSupported(preset.getHeight())) {
+            return false;
+        }
+
+        if (preset.isHdrPreset() && !isHdrDisplay(GlobalPreferences.context())) {
             return false;
         }
 

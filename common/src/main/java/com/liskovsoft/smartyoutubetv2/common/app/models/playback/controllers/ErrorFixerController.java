@@ -309,7 +309,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
         } else if (Helpers.containsAny(errorContent, "Exception in CronetUrlRequest") && !getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
             if (getVideo() != null && !getVideo().isLive) { // Finished live stream may provoke errors in Cronet
-                getPlayerTweaksData().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
+                getPlayerTweaksData().setSessionPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
             } else {
                 restartEngine = false;
             }
@@ -531,7 +531,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
-        getPlayerTweaksData().setPlayerDataSource(Utils.getFasterDataSource());
+        getPlayerTweaksData().setSessionPlayerDataSource(Utils.getFasterDataSource());
     }
 
     /**
@@ -543,7 +543,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     private void switchNextEngine() {
-        getPlayerTweaksData().setPlayerDataSource(getNextEngine());
+        getPlayerTweaksData().setSessionPlayerDataSource(getNextEngine());
     }
 
     private int getNextEngine() {

@@ -233,7 +233,7 @@ public class BlockedChannelData implements ProfileChangeListener {
     }
 
     private void persistState() {
-        Utils.postDelayed(mPersistStateInt, 10_000);
+        Utils.postDelayed(mPersistStateInt, 1_000);
     }
 
     private void persistStateInt() {
