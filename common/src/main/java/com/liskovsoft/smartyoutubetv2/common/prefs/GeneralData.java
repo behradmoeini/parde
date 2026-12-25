@@ -53,6 +53,7 @@ public class GeneralData implements ProfileChangeListener {
     private boolean mIsOkButtonLongPressDisabled;
     private String mLastPlaylistId;
     private String mLastPlaylistTitle;
+    private boolean mIsPlaylistsSortedEnabled;
     private boolean mIsRemapNumbersToSpeedEnabled;
     private boolean mIsRemapPlayToOKEnabled;
     private int mDpadUpDownAction;
@@ -313,6 +314,15 @@ public class GeneralData implements ProfileChangeListener {
 
     public void setLastPlaylistTitle(String playlistTitle) {
         mLastPlaylistTitle = playlistTitle;
+        persistState();
+    }
+
+    public boolean isPlaylistsSortedEnabled() {
+        return mIsPlaylistsSortedEnabled;
+    }
+
+    public void setPlaylistsSortedEnabled(boolean enabled) {
+        mIsPlaylistsSortedEnabled = enabled;
         persistState();
     }
 
@@ -725,6 +735,7 @@ public class GeneralData implements ProfileChangeListener {
         mLocalHistorySize = Helpers.parseInt(split, 74, LOCAL_HISTORY_SIZE_AUTO);
         mClockStartHour = Helpers.parseInt(split, 75, CLOCK_ALWAYS);
         mClockEndHour = Helpers.parseInt(split, 76, 0);
+        mIsPlaylistsSortedEnabled = Helpers.parseBoolean(split, 77, false);
     }
 
     public void persistNow() {
@@ -749,7 +760,7 @@ public class GeneralData implements ProfileChangeListener {
                 null, mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled,
                 null, mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled,
                 null, null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null, mIsRemapSToSpeedToggleEnabled,
-                mChangelogVersion, mLocalHistorySize, mClockStartHour, mClockEndHour));
+                mChangelogVersion, mLocalHistorySize, mClockStartHour, mClockEndHour, mIsPlaylistsSortedEnabled));
     }
 
     @Override
