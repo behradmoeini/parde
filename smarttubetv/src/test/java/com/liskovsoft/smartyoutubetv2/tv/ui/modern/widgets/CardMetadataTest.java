@@ -7,6 +7,15 @@ import static org.junit.Assert.assertNull;
 
 public class CardMetadataTest {
     @Test
+    public void shortForm_getsSeparatorsAndViews() {
+        CardMetadata meta = CardMetadata.parse("Navaan Sandhu \u00A0 14M \u00A0 13d ago");
+
+        assertNull(meta.label);
+        assertEquals("Navaan Sandhu", meta.line1);
+        assertEquals("14M views • 13d ago", meta.line2);
+    }
+
+    @Test
     public void authorViewsAge_splitsIntoTwoLines() {
         CardMetadata meta = CardMetadata.parse("BERRY • 80K views • 2 years ago");
 

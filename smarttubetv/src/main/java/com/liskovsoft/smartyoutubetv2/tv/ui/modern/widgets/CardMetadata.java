@@ -4,6 +4,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Splits a card subtitle ("label • author • views • age") into the tile lines:<br/>
@@ -11,6 +12,8 @@ import java.util.List;
  */
 public final class CardMetadata {
     private static final String DELIM = Video.TERTIARY_TEXT_DELIM;
+    private static final Pattern SEPARATOR = Pattern.compile(DELIM + "|[\\s\\u00A0\\u2000-\\u200A\\u202F]{2,}");
+    private static final Pattern BARE_COUNT = Pattern.compile("[\\d.,]+[KMB]?");
     public final String label;
     public final String line1;
     public final String line2;
@@ -28,10 +31,13 @@ public final class CardMetadata {
 
         List<String> parts = new ArrayList<>();
 
-        for (String part : secondTitle.toString().split(DELIM)) {
+        boolean isEnglish = secondTitle.toString().endsWith(" ago");
+
+        for (String part : SEPARATOR.split(secondTitle)) {
             String trimmed = part.trim();
             if (!trimmed.isEmpty() && !"LIVE".equals(trimmed)) {
-                parts.add(trimmed);
+                // The short form of the line (the first part may be "4K"): "Author   14M   13d ago"
+                parts.add(isEnglish && !parts.isEmpty() && BARE_COUNT.matcher(trimmed).matches() ? trimmed + " views" : trimmed);
             }
         }
 
