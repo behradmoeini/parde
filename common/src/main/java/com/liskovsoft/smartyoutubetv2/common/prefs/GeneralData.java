@@ -24,6 +24,7 @@ public class GeneralData implements ProfileChangeListener {
     public static final int HISTORY_AUTO = 0;
     public static final int HISTORY_ENABLED = 1;
     public static final int HISTORY_DISABLED = 2;
+    public static final int LOCAL_HISTORY_SIZE_AUTO = 0;
     public static final int ACTION_UNDEFINED = -1;
     public static final int ACTION_VOLUME_UP_DOWN = 0;
     public static final int ACTION_NEXT_PREVIOUS = 1;
@@ -87,6 +88,7 @@ public class GeneralData implements ProfileChangeListener {
     private int mLocalDriveBackupFreqDays;
     private List<Video> mOldPinnedItems;
     private boolean mIsRemapSToSpeedToggleEnabled;
+    private int mLocalHistorySize;
     private final Runnable mPersistStateInt = this::persistStateInt;
 
     private GeneralData(Context context) {
@@ -403,6 +405,19 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
+    /**
+     * Max number of videos kept in the local history or {@link #LOCAL_HISTORY_SIZE_AUTO}
+     */
+    public int getLocalHistorySize() {
+        return mLocalHistorySize;
+    }
+
+    public void setLocalHistorySize(int size) {
+        mLocalHistorySize = size;
+
+        persistState();
+    }
+
     public boolean isAltAppIconEnabled() {
         return mIsAltAppIconEnabled;
     }
@@ -670,6 +685,7 @@ public class GeneralData implements ProfileChangeListener {
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
         mChangelogVersion = Helpers.parseStr(split, 73);
+        mLocalHistorySize = Helpers.parseInt(split, 74, LOCAL_HISTORY_SIZE_AUTO);
     }
 
     public void persistNow() {
@@ -682,20 +698,19 @@ public class GeneralData implements ProfileChangeListener {
 
     private void persistStateInt() {
         // Zero index is skipped. Selected sections were there.
-        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
-                mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
-                mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
-                null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
-                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, mIsVPNEnabled, mLastPlaylistTitle,
-                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
-                mScreensaverTimeoutMs, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
-                null, mIsOldUpdateNotificationsEnabled, mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled,
-                mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
-                null, null, mIsRemapDpadLeftToVolumeEnabled, null,
-                mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
-                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
-                null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
-                mIsRemapSToSpeedToggleEnabled, mChangelogVersion));
+        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled, mBackgroundShortcut, mOldPinnedItems,
+                mIsHideShortsFromSubscriptionsEnabled, mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled,
+                mIsOkButtonLongPressDisabled, mLastPlaylistId, null, mIsHideUpcomingEnabled, mPageUpDownAction, null,
+                mChannelUpDownAction, null, null, null, null, null, mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled,
+                mIsScreensaverDisabled, mIsVPNEnabled, mLastPlaylistTitle, mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled,
+                null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled, mScreensaverTimeoutMs, null, mIsAltAppIconEnabled,
+                mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword, null, mIsOldUpdateNotificationsEnabled,
+                mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled, mHistoryState, mIsRememberSubscriptionsPositionEnabled,
+                null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction, null, null, mIsRemapDpadLeftToVolumeEnabled,
+                null, mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled,
+                null, mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled,
+                null, null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null, mIsRemapSToSpeedToggleEnabled,
+                mChangelogVersion, mLocalHistorySize));
     }
 
     @Override
