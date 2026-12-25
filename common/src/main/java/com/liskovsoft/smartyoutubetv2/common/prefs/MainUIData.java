@@ -29,6 +29,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int CHANNEL_SORTING_NAME2 = 4;
     public static final int PLAYLISTS_STYLE_GRID = 0;
     public static final int PLAYLISTS_STYLE_ROWS = 1;
+    public static final int PLAYLISTS_SORTING_LAST_UPDATED = 0;
+    public static final int PLAYLISTS_SORTING_NAME = 1;
     public static final long MENU_ITEM_RECENT_PLAYLIST = 1;
     public static final long MENU_ITEM_ADD_TO_QUEUE = 1 << 1;
     public static final long MENU_ITEM_PIN_TO_SIDEBAR = 1 << 2;
@@ -104,6 +106,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mColorSchemeIndex;
     private int mChannelCategorySorting;
     private int mPlaylistsStyle;
+    private int mPlaylistsSorting;
     private boolean mIsUploadsOldLookEnabled;
     private boolean mIsUploadsAutoLoadEnabled;
     private float mCardTextScrollSpeed;
@@ -230,6 +233,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public void setPlaylistsStyle(int type) {
         mPlaylistsStyle = type;
+        persistState();
+    }
+
+    public int getPlaylistsSorting() {
+        return mPlaylistsSorting;
+    }
+
+    public void setPlaylistsSorting(int type) {
+        mPlaylistsSorting = type;
         persistState();
     }
 
@@ -471,6 +483,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
         mIsModernUiEnabled = Helpers.parseBoolean(split, 24, true);
+        mPlaylistsSorting = Helpers.parseInt(split, 25, PLAYLISTS_SORTING_LAST_UPDATED);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -518,7 +531,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
                 null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
                 mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks, mIsModernUiEnabled));
+                mIsUnlocalizedTitlesEnabled, mUiTweaks, mIsModernUiEnabled, mPlaylistsSorting));
     }
 
     public static class ColorScheme {
