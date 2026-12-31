@@ -42,9 +42,7 @@ jobs:
         working-directory: code
         run: .github/scripts/notes.sh check smarttubetv/src/main/assets/whats-new.txt smarttubetv common MediaServiceCore SharedModules
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { add-job-summary: never }
+        with: { distribution: temurin, java-version: '17', cache: gradle, cache-dependency-path: "code/**/*.gradle*" }
       - name: Settings check and unit tests
         working-directory: code
         run: |
@@ -71,9 +69,7 @@ jobs:
           bash .github/scripts/fetch-code.sh "$REF"
           echo "commit=$(git -C code rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { add-job-summary: never }
+        with: { distribution: temurin, java-version: '17', cache: gradle, cache-dependency-path: "code/**/*.gradle*" }
       - name: Build
         working-directory: code
         env:
