@@ -1,0 +1,124 @@
+name: Release
+
+# Builds the app from its private code and publishes it here. Started by scripts/release.sh in the
+# private repo. Never add a pull_request trigger: this repo holds the signing key.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or commit; only main is published"
+        default: main
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  LOG_KEY: ${{ secrets.LOG_KEY }}
+  CODE_REPO: behradmoeini/parde-code
+  REF: ${{ inputs.ref }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - name: Fetch the code
+        id: code
+        env: { CODE_KEY: "${{ secrets.CODE_KEY }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          BASE="$(gh release download latest -p code-commit.txt -O - 2> /dev/null || true)"
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || BASE=""
+          echo "NOTES_BASE=$BASE" >> "$GITHUB_ENV"
+          BASE="$BASE" bash .github/scripts/fetch-code.sh "$REF"
+          echo "commit=$(git -C code rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Check the what's-new lines
+        if: inputs.ref == 'main'
+        working-directory: code
+        run: .github/scripts/notes.sh check smarttubetv/src/main/assets/whats-new.txt smarttubetv common MediaServiceCore SharedModules
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { add-job-summary: never }
+      - name: Settings check and unit tests
+        working-directory: code
+        run: |
+          bash ../.github/scripts/quiet.sh settings python3 tools/check_prefs.py
+          # The tests of :youtubeapi talk to the live site, so they are run by hand
+          bash ../.github/scripts/quiet.sh tests ./gradlew :youtubeapi:testDebugUnitTest --tests "*HiddenPlaylistsTest" :smarttubetv:testDebugUnitTest :common:testDebugUnitTest :sharedutils:testDebugUnitTest --parallel --continue --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: log-test, path: logs/, retention-days: 3, if-no-files-found: ignore }
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: read }
+    outputs:
+      commit: ${{ steps.code.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - name: Fetch the code
+        id: code
+        env: { CODE_KEY: "${{ secrets.CODE_KEY }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          bash .github/scripts/fetch-code.sh "$REF"
+          echo "commit=$(git -C code rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { add-job-summary: never }
+      - name: Build
+        working-directory: code
+        env:
+          KEYSTORE: ${{ secrets.PARDE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.PARDE_KEYSTORE_PASSWORD }}
+        run: |
+          # Android installs an update only when it is signed with the same key
+          [ -n "$KEYSTORE" ] || { echo "::error::PARDE_KEYSTORE_BASE64 is not set"; exit 1; }
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=parde\nkeyPassword=%s\n' "$RUNNER_TEMP/release.jks" "$PASSWORD" "$PASSWORD" > keystore.properties
+          unset KEYSTORE PASSWORD
+          # 1.0.16 was the last one of the old workflow; the number only ever grows
+          N=$((20 + GITHUB_RUN_NUMBER)); VC=$((1000 + N)); VN="1.0.$N"
+          bash ../.github/scripts/quiet.sh apk ./gradlew :smarttubetv:assembleRelease -PappVersionCode=$VC -PappVersionName=$VN --console=plain
+          mkdir ../dist; cp smarttubetv/build/outputs/apk/release/*.apk ../dist/; ls -lh ../dist
+          .github/scripts/notes.sh json smarttubetv/src/main/assets/whats-new.txt > "$RUNNER_TEMP/notes.json"
+          python3 tools/update_manifest.py "$GITHUB_REPOSITORY" "$VC" "$VN" "$(cat "$RUNNER_TEMP/notes.json")" > ../dist/parde.json
+          cat ../dist/parde.json
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 1 }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: log-build, path: logs/, retention-days: 3, if-no-files-found: ignore }
+
+  release:
+    needs: [test, build]
+    if: inputs.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - name: Publish
+        run: |
+          VN="1.0.$((20 + GITHUB_RUN_NUMBER))"
+          jq -r --arg v "$VN" '.[$v].changelog[] | "- " + .' dist/parde.json > notes.md
+          # The numbered release first: "latest" points at its files
+          gh release create "v$VN" dist/* --title "Parde $VN" --notes-file notes.md
+          gh release view latest > /dev/null 2>&1 || gh release create latest --latest=false --title "Update channel" --notes "The app reads parde.json here."
+          cp "dist/Parde_${VN}_universal.apk" Parde.apk
+          echo "${{ needs.build.outputs.commit }}" > code-commit.txt
+          gh release upload latest Parde.apk code-commit.txt --clobber
+          # The manifest last, so the app never sees a version that can't be downloaded yet
+          gh release upload latest dist/parde.json --clobber
